@@ -2,15 +2,15 @@
 // powering application mode - performance
 // a script to execute a variety of performance tests in test mode
 import log from "../core/log.ts";
-import os_list from "./os_lists.ts";
-import performance from "./performance.ts";
+import os_list from "../utilities/os_lists.ts";
+import performance from "../utilities/performance.ts";
 import vars from "../core/vars.ts";
 
-const performance_shell = function utilities_performanceShell():void {
+const test_performance = function test_performance():void {
     const servers:string[] = Object.keys(vars.data.server),
         len_servers:number = servers.length;
     let index:number = 0;
-    servers.sort(function utilities_performanceShell_serverSort(a:string, b:string):-1|1 {
+    servers.sort(function test_performance_serverSort(a:string, b:string):-1|1 {
         if (vars.data.server[a].config.name < vars.data.server[b].config.name) {
             return -1;
         }
@@ -26,13 +26,13 @@ const performance_shell = function utilities_performanceShell():void {
         index = index + 1;
     } while (index < len_servers);
     vars.id.dashboard_server = vars.test.servers[0].id;
-    os_list("main", function utilities_performanceShell_OS(data:socket_data):void {
+    os_list("main", function test_performance_OS(data:socket_data):void {
         vars.os.main = data.data as services_os_main;
-        const heading = function utilities_performanceShell_heading(message:string):string {
+        const heading = function test_performance_heading(message:string):string {
                 return vars.text.underline + message + vars.text.none;
             },
             html_output:String[] = [],
-            message = function utilities_performanceShell_message(trial:number):string {
+            message = function test_performance_message(trial:number):string {
                 const word_send:string = (trials[trial][0].measure === "send")
                     ? "send only"
                     : "roundtrip";
@@ -46,16 +46,16 @@ const performance_shell = function utilities_performanceShell():void {
                         // timeout size after coercion to string
                         Math.max(2000, Math.floor(trials[trial][0].body.length / 1000)).toString.length +
                         // body length after coercion to string
-                        trials[trial][0].body.length.toString().length + 
+                        trials[trial][0].body.length.toString().length +
                         // body length
                         trials[trial][0].body.length
                     ).commas()} byte request message size`;
             },
-            callback = function utilities_performanceShell_callback(output:services_test_performance_output) {
+            callback = function test_performance_callback(output:services_test_performance_output) {
                 const word_send:string = (output.send.trials.length > 0 && output.roundtrip.trials.length < 1)
                         ? "send only"
                         : "roundtrip",
-                    pad = function utilities_performanceShell_callback_pad(input:string, size:number, direction:"left"|"right"):string {
+                    pad = function test_performance_callback_pad(input:string, size:number, direction:"left"|"right"):string {
                         if (input.length < size) {
                             do {
                                 if (direction === "left") {
@@ -75,11 +75,11 @@ const performance_shell = function utilities_performanceShell():void {
                 ]);
                 html_output.push(`<tr><td>${(word_send === "send only") ? (output.send.average / 1e9).commas() : (output.roundtrip.average / 1e9).commas()}</td><td>${output.quantity_transmit.commas()}</td><td>${output.message_size.commas()}</td></tr>`);
                 if (index_trial < len_trial) {
-                    performance(trials[index][index_trial], vars.test.servers[0].id, utilities_performanceShell_callback);
+                    performance(trials[index][index_trial], vars.test.servers[0].id, test_performance_callback);
                 } else {
                     index = index + 1;
                     if (index < len_groups) {
-                        setTimeout(function utilities_performanceShell_callback_delay():void {
+                        setTimeout(function test_performance_callback_delay():void {
                             index_trial = 0;
                             len_trial = trials[index].length;
                             html_output.push(`<tr><th colspan="3">${message(index)}</th></tr>`);
@@ -87,7 +87,7 @@ const performance_shell = function utilities_performanceShell():void {
                                 "",
                                 vars.text.cyan + message(index) + vars.text.none
                             ]);
-                            performance(trials[index][0], vars.test.servers[0].id, utilities_performanceShell_callback);
+                            performance(trials[index][0], vars.test.servers[0].id, test_performance_callback);
                         }, 2000);
                     } else {
                         log.shell([
@@ -483,4 +483,4 @@ const performance_shell = function utilities_performanceShell():void {
     });
 };
 
-export default performance_shell;
+export default test_performance;

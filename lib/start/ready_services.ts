@@ -3,17 +3,17 @@ import clock from "../services/clock.ts";
 import demo from "../services/demo.ts";
 import log from "../core/log.ts";
 import node from "../core/node.ts";
-import performance_shell from "../utilities/performance_shell.ts";
 import ports_application from "../services/ports_application.ts";
 import server_start from "../server/server_start.ts";
 import statistics_resources from "../services/statistics_resources.ts";
 import test_index_dashboard from "../test/index_dashboard.ts";
+import test_performance from "../test/performance.ts";
 import test_remove from "../test/remove.ts";
 import vars from "../core/vars.ts";
 
 const ready_services = function start_readyServices(count_task:number):void {
     const servers:string[] = Object.keys(vars.data.server),
-        testing:boolean = (vars.test.testing === true && vars.options.mode !== "performance"),
+        testing:boolean = (vars.test.testing === true && vars.options.mode !== "test-performance"),
         total:number = (testing === true)
             ? 1
             : servers.length,
@@ -22,7 +22,7 @@ const ready_services = function start_readyServices(count_task:number):void {
             if (count_servers === total) {
                 if (testing === true) {
                     test_remove(vars.path.project, test_index_dashboard);
-                } else if (vars.options.mode === "demo" || vars.options.mode === "performance" || vars.options.mode === "server") {
+                } else if (vars.options.mode === "demo" || vars.options.mode === "test-performance" || vars.options.mode === "server") {
                     startup_logger();
                 }
             }
@@ -247,8 +247,8 @@ const ready_services = function start_readyServices(count_task:number):void {
             // logs.push(`Execute with shell argument '${vars.text.cyan}help${vars.text.none}' to see a command list.`);
             log.shell(logs, true);
 
-            if (vars.options.mode === "performance") {
-                performance_shell();
+            if (vars.options.mode === "test-performance") {
+                test_performance();
             }
         };
     let count_servers:number = 0,

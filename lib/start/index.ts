@@ -231,7 +231,7 @@ const start = function start(process_path:string):void {
         "",
         `${vars.text.underline + vars.environment.name.capitalize()} mode: ${vars.options.mode + vars.text.none}`
     ]);
-    if (vars.options.mode === "certificate" || vars.options.mode === "performance" || vars.options.mode === "test-proxy") {
+    if (vars.options.mode === "certificate" || vars.options.mode === "test-performance" || vars.options.mode === "test-proxy") {
         prerequisite_tasks.servers.task();
     } else {
         log.shell(["", `${vars.text.underline}Executing start up tasks${vars.text.none}`]);

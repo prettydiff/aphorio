@@ -297,7 +297,7 @@ const http_get:type_http_action = function http_get(config:config_http, socket:w
                 }()));
             }
         };
-    if (server_id === vars.id.dashboard_server && vars.options.mode !== "performance") {
+    if (server_id === vars.id.dashboard_server && vars.options.mode !== "test-performance") {
         // if (decoded.indexOf("file-system-") > -1) {
         //     stat(decoded.slice(decoded.indexOf("file-system-") + 12));
         //     return;

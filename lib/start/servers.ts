@@ -181,7 +181,7 @@ const servers = function start_servers(start_prerequisites:() => void, process_p
                 }
                 if (vars.options.mode === "certificate") {
                     mode_certificate();
-                } else if (vars.options.mode === "performance") {
+                } else if (vars.options.mode === "test-performance") {
                     mode_performance();
                 } else if (vars.options.mode === "test-proxy") {
                     test_index_proxy(false);
