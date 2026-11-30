@@ -7,9 +7,11 @@ import performance from "../utilities/performance.ts";
 import vars from "../core/vars.ts";
 
 const test_performance = function test_performance():void {
-    const servers:string[] = Object.keys(vars.data.server),
+    const time_start:bigint = process.hrtime.bigint(),
+        servers:string[] = Object.keys(vars.data.server),
         len_servers:number = servers.length;
-    let index:number = 0;
+    let index:number = 0,
+        time_trial_start:bigint = 0n;
     servers.sort(function test_performance_serverSort(a:string, b:string):-1|1 {
         if (vars.data.server[a].config.name < vars.data.server[b].config.name) {
             return -1;
@@ -70,29 +72,33 @@ const test_performance = function test_performance():void {
                 index_trial = index_trial + 1;
                 log.shell([
                     (output.summary === "Test complete.")
-                        ? `${asterisk} ${(word_send === "send only") ? pad((output.send.average / 1e9).commas(), 10, "right") : pad((output.roundtrip.average / 1e9).commas(), 10, "right")} seconds - ${pad(output.quantity_transmit.commas(), 9, "left")} transmissions`
+                        ? `${asterisk} ${(word_send === "send only") ? pad((output.send.average / 1e9).commas(), 10, "right") : pad((output.roundtrip.average / 1e9).commas(), 10, "right")} seconds - ${pad(output.quantity_transmit.commas(), 9, "left")} transmissions, ${(Number(process.hrtime.bigint() - time_trial_start) / 1e9).commas()} trial time`
                         : output.summary
                 ]);
-                html_output.push(`<tr><td>${(word_send === "send only") ? (output.send.average / 1e9).commas() : (output.roundtrip.average / 1e9).commas()}</td><td>${output.quantity_transmit.commas()}</td><td>${output.message_size.commas()}</td></tr>`);
+                html_output.push(`<tr><td>${(word_send === "send only") ? (output.send.average / 1e9).commas() : (output.roundtrip.average / 1e9).commas()}</td><td>${word_send}</td><td>${output.quantity_transmit.commas()}</td><td>${output.message_size.commas()}</td></tr>`);
                 if (index_trial < len_trial) {
-                    performance(trials[index][index_trial], vars.test.servers[0].id, test_performance_callback);
+                    setTimeout(function test_performance_callback_intervalDelay():void {
+                        performance(trials[index][index_trial], vars.test.servers[0].id, test_performance_callback);
+                    }, 5000);
                 } else {
                     index = index + 1;
                     if (index < len_groups) {
-                        setTimeout(function test_performance_callback_delay():void {
+                        setTimeout(function test_performance_callback_trialDelay():void {
                             index_trial = 0;
                             len_trial = trials[index].length;
-                            html_output.push(`<tr><th colspan="3">${message(index)}</th></tr>`);
+                            html_output.push(`<tr><th colspan="4">${message(index)}</th></tr>`);
                             log.shell([
                                 "",
                                 vars.text.cyan + message(index) + vars.text.none
                             ]);
+                            time_trial_start = process.hrtime.bigint();
                             performance(trials[index][0], vars.test.servers[0].id, test_performance_callback);
-                        }, 2000);
+                        }, 5000);
                     } else {
                         log.shell([
                             "",
-                            "All tasks complete!"
+                            "All tasks complete!",
+                            `Total execution time in seconds: ${(Number(process.hrtime.bigint() - time_start) / 1e9).commas()}`
                         ]);
                         console.log(html_output.join("\n"));
                         process.exit(0);
@@ -100,7 +106,7 @@ const test_performance = function test_performance():void {
                 }
             },
             trials:services_test_performance_input[][] = [
-                // ws - 4
+                // ws - 4, send only
                 [
                     {
                         body: "test",
@@ -160,6 +166,93 @@ const test_performance = function test_performance():void {
                         port: vars.test.servers[0].port_open,
                         quantity_tests: 10,
                         quantity_transmit: 1000000,
+                        type: "websocket"
+                    },
+                    {
+                        body: "test",
+                        call_stack: true,
+                        encryption: false,
+                        frame_body_size: 16382,
+                        location: "127.0.0.1",
+                        measure: "send",
+                        port: vars.test.servers[0].port_open,
+                        quantity_tests: 10,
+                        quantity_transmit: 6000000,
+                        type: "websocket"
+                    }
+                ],
+                // ws - 4, round trip
+                [
+                    {
+                        body: "test",
+                        call_stack: true,
+                        encryption: false,
+                        frame_body_size: 16382,
+                        location: "127.0.0.1",
+                        measure: "roundtrip",
+                        port: vars.test.servers[0].port_open,
+                        quantity_tests: 10,
+                        quantity_transmit: 100,
+                        type: "websocket"
+                    },
+                    {
+                        body: "test",
+                        call_stack: true,
+                        encryption: false,
+                        frame_body_size: 16382,
+                        location: "127.0.0.1",
+                        measure: "roundtrip",
+                        port: vars.test.servers[0].port_open,
+                        quantity_tests: 10,
+                        quantity_transmit: 1000,
+                        type: "websocket"
+                    },
+                    {
+                        body: "test",
+                        call_stack: true,
+                        encryption: false,
+                        frame_body_size: 16382,
+                        location: "127.0.0.1",
+                        measure: "roundtrip",
+                        port: vars.test.servers[0].port_open,
+                        quantity_tests: 10,
+                        quantity_transmit: 10000,
+                        type: "websocket"
+                    },
+                    {
+                        body: "test",
+                        call_stack: true,
+                        encryption: false,
+                        frame_body_size: 16382,
+                        location: "127.0.0.1",
+                        measure: "roundtrip",
+                        port: vars.test.servers[0].port_open,
+                        quantity_tests: 10,
+                        quantity_transmit: 100000,
+                        type: "websocket"
+                    },
+                    {
+                        body: "test",
+                        call_stack: true,
+                        encryption: false,
+                        frame_body_size: 16382,
+                        location: "127.0.0.1",
+                        measure: "roundtrip",
+                        port: vars.test.servers[0].port_open,
+                        quantity_tests: 10,
+                        quantity_transmit: 1000000,
+                        type: "websocket"
+                    },
+                    {
+                        body: "test",
+                        call_stack: true,
+                        encryption: false,
+                        frame_body_size: 16382,
+                        location: "127.0.0.1",
+                        measure: "roundtrip",
+                        port: vars.test.servers[0].port_open,
+                        quantity_tests: 10,
+                        quantity_transmit: 6000000,
                         type: "websocket"
                     }
                 ],
@@ -224,6 +317,18 @@ const test_performance = function test_performance():void {
                         quantity_tests: 10,
                         quantity_transmit: 1000000,
                         type: "websocket"
+                    },
+                    {
+                        body: "test".repeat(1024),
+                        call_stack: true,
+                        encryption: false,
+                        frame_body_size: 16382,
+                        location: "127.0.0.1",
+                        measure: "send",
+                        port: vars.test.servers[0].port_open,
+                        quantity_tests: 10,
+                        quantity_transmit: 6000000,
+                        type: "websocket"
                     }
                 ],
                 // ws - 16384
@@ -276,18 +381,18 @@ const test_performance = function test_performance():void {
                         quantity_transmit: 100000,
                         type: "websocket"
                     },
-                    // {
-                    //     body: "test".repeat(16384),
-                    //     call_stack: true,
-                    //     encryption: false,
-                    //     frame_body_size: 16382,
-                    //     location: "127.0.0.1",
-                    //     measure: "send",
-                    //     port: vars.test.servers[0].port_open,
-                    //     quantity_tests: 10,
-                    //     quantity_transmit: 1000000,
-                    //     type: "websocket"
-                    // }
+                    {
+                        body: "test".repeat(16384),
+                        call_stack: true,
+                        encryption: false,
+                        frame_body_size: 16382,
+                        location: "127.0.0.1",
+                        measure: "send",
+                        port: vars.test.servers[0].port_open,
+                        quantity_tests: 10,
+                        quantity_transmit: 1000000,
+                        type: "websocket"
+                    }
                 ],
                 // ws - 1024*1024, 16382
                 [
@@ -366,7 +471,7 @@ const test_performance = function test_performance():void {
                         measure: "send",
                         port: vars.test.servers[0].port_open,
                         quantity_tests: 10,
-                        quantity_transmit: 1000,
+                        quantity_transmit: 2500,
                         type: "http"
                     },
                     {
@@ -405,7 +510,7 @@ const test_performance = function test_performance():void {
                         measure: "send",
                         port: vars.test.servers[0].port_open,
                         quantity_tests: 10,
-                        quantity_transmit: 1000,
+                        quantity_transmit: 2500,
                         type: "http"
                     },
                     {
@@ -444,7 +549,7 @@ const test_performance = function test_performance():void {
                         measure: "send",
                         port: vars.test.servers[0].port_open,
                         quantity_tests: 10,
-                        quantity_transmit: 1000,
+                        quantity_transmit: 2500,
                         type: "http"
                     },
                     {
@@ -463,23 +568,30 @@ const test_performance = function test_performance():void {
             ],
             len_groups:number = trials.length,
             asterisk:string = `${vars.text.angry}*${vars.text.none} `,
+            os:string =     `${asterisk + vars.text.cyan}OS${vars.text.none}     - ${vars.os.main.os.name} ${vars.os.main.os.release}`,
             cpu:string =    `${asterisk + vars.text.cyan}CPU${vars.text.none}    - ${vars.os.main.machine.cpu.name} at ${vars.os.main.machine.cpu.frequency}MHz`,
             memory:string = `${asterisk + vars.text.cyan}Memory${vars.text.none} - ${vars.os.main.machine.memory.total.bytes()} at ${vars.os.main.machine.memory.speed}, ${vars.os.main.machine.memory.free.bytes()} free`;
         let index_trial:number = 0,
             len_trial:number = trials[0].length;
-        index = 0;
-        log.shell([
-            "",
-            heading("Machine Information"),
-            cpu,
-            memory
-        ]);
-        html_output.push(message(0));
-        log.shell([
-            "",
-            vars.text.cyan + message(0) + vars.text.none
-        ]);
-        performance(trials[0][0], vars.test.servers[0].id, callback);
+        if (len_trial > 0) {
+            index = 0;
+            log.shell([
+                "",
+                heading("Machine Information"),
+                cpu,
+                memory,
+                os
+            ]);
+            html_output.push(`<tr><th colspan="4">${message(0)}</th></tr>`);
+            log.shell([
+                "",
+                vars.text.cyan + message(0) + vars.text.none
+            ]);
+            time_trial_start = process.hrtime.bigint();
+            performance(trials[0][0], vars.test.servers[0].id, callback);
+        } else {
+            log.shell(["No tests in test lest."]);
+        }
     });
 };
 

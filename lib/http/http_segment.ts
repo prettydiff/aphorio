@@ -34,15 +34,18 @@ const http_segment = function http_segment(config:config_http_segment):void {
                     } else {
                         config.socket.http_content_length = Number(str.trim());
                     }
+                } else {
+                    config.socket.http_content_length = 0;
                 }
             }
+
+            // no body
             if (config.socket.http_content_length === 0) {
-                // no body
                 const header:string = config.socket.http_header;
                 config.socket.http_header = "";
                 config.callback(config.socket, Buffer.from(header), config.meta);
+            // chunked
             } else if (config.socket.http_content_length === -1) {
-                // chunked
                 if (config.meta !== null) {
                     config.meta.chunked = true;
                     config.meta.chunks = config.meta.chunks + 1;
@@ -55,8 +58,8 @@ const http_segment = function http_segment(config:config_http_segment):void {
                 } else {
                     config.socket.fragments.push(data.subarray(data.indexOf("\r\n", 2) + 2));
                 }
+            // content-length
             } else {
-                // content-length
                 if (config.meta !== null) {
                     config.meta.chunked = false;
                 }

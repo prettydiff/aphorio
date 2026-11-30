@@ -241,6 +241,7 @@ const performance = function utilities_performance(input:services_test_performan
             });
         },
         test_type = function services_testPerformance_testType():void {
+            //console.log("test index "+index_test+" "+(Number(process.hrtime.bigint() - time_start) / 1e9));
             const mem:os_node_memoryUsage = process.memoryUsage();
             memory.push([mem.heapUsed, 0]);
             test_time.push([process.hrtime.bigint(), 0n, 0n]);
