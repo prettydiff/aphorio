@@ -5,6 +5,7 @@ import hash from "../core/hash.ts";
 import http from "../http/index.ts";
 import http_parse from "../http/http_parse.ts";
 import http_redirect from "../http/http_redirect.ts";
+import http_segment from "../http/http_segment.ts";
 import log from "../core/log.ts";
 import node from "../core/node.ts";
 import message_handler from "./messageHandler.ts";
@@ -157,16 +158,65 @@ const connection = function transmit_connection(this:core_server_instance, TLS_s
                                 socket.on("end", terminate);
                                 socket.on("error", terminate);
                             }
-                            socket.on("data", function transmit_connection_extend_hash_dataHTTP_data(this:websocket_client, data_http:Buffer):void {
-                                const socket:websocket_client = this,
-                                    config:config_http = (data_http.includes("\r\n\r\n") === true)
-                                        ? http_parse(socket.server_hash, socket.addresses.local.port, data_http)
-                                        : null;
-                                if (config !== null) {
-                                    http(config, socket);
-                                }
+                            socket.on("data", function transmit_connection_extend_hash_dataHTTP_data(this:websocket_client, data:Buffer):void {
+                                const socket_client:websocket_client = this;
+                                http_segment({
+                                    callback: function transmit_connection_extend_hash_dataHTTP_data_callback(socket_callback:websocket_client, data_complete:Buffer):void {
+                                        const config:config_http = http_parse(socket_callback.server_hash, socket_callback.addresses.local.port, data_complete);
+                                        http(config, socket_callback);
+                                    },
+                                    data: data,
+                                    meta: null,
+                                    socket: socket_client
+                                });
                             });
-                            http(config_http, socket);
+                            http_segment({
+                                callback: function transmit_connection_extend_hash_dataHTTP_data_callback(socket_callback:websocket_client, data_complete:Buffer):void {
+                                    const config:config_http = http_parse(socket_callback.server_hash, socket_callback.addresses.local.port, data_complete);
+                                    http(config, socket_callback);
+                                },
+                                data: data,
+                                meta: null,
+                                socket: socket
+                            });
+                            // if (config_http.body.byteLength < config_http.content_length || config_http.content_length === -1) {
+                            //     config_http.headers.push("");
+                            //     config_http.headers.push("");
+                            //     socket.http_content_length = config_http.content_length;
+                            //     socket.http_header = config_http.headers.join("\r\n");
+                            //     socket.fragments = [config_http.body];
+                            //     socket.segmentation = config_http.body.byteLength;
+                            // }
+                            // socket.on("data", function transmit_connection_extend_hash_dataHTTP_data(this:websocket_client, data_http:Buffer):void {
+                            //     const socket:websocket_client = this,
+                            //         config:config_http = (socket.http_content_length === 0 && data_http.includes("\r\n\r\n") === true)
+                            //             ? http_parse(socket.server_hash, socket.addresses.local.port, data_http)
+                            //             : null;
+                            //     if (socket.http_content_length > 0) {
+                            //         socket.segmentation = socket.segmentation + data_http.byteLength;
+                            //         if (socket.segmentation === socket.http_content_length) {
+                            //             socket.fragments.push(data_http);
+                            //             const data_segment:Buffer = Buffer.concat(socket.fragments),
+                            //                 config_segment:config_http = http_parse(socket.server_hash, socket.addresses.local.port, Buffer.concat([Buffer.from(socket.http_header), data_segment]));
+                            //             socket.http_content_length = 0;
+                            //             socket.http_header = "";
+                            //             socket.segmentation = 0;
+                            //             http(config_segment, socket);
+                            //         } else if (socket.segmentation > socket.http_content_length) {
+                            //             socket.fragments.push(data_http);
+                            //             const data_segment:Buffer = Buffer.concat(socket.fragments),
+                            //                 config_segment:config_http = http_parse(socket.server_hash, socket.addresses.local.port, Buffer.concat([Buffer.from(socket.http_header), data_segment.subarray(0, socket.http_content_length)]));
+                            //             socket.http_content_length = 0;
+                            //             socket.http_header = "";
+                            //             socket.segmentation = 0;
+                            //             http(config_segment, socket);
+                            //         }
+                            //     }
+                            //     if (config !== null && socket.http_content_length === 0) {
+                            //         http(config, socket);
+                            //     }
+                            // });
+                            // http(config_http, socket);
                         },
                         data_ws =       function transmit_connection_extend_hash_dataWS():void {
                             const headers:string[] = [

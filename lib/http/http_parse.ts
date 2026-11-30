@@ -25,6 +25,7 @@ const http_parse = function http_parse(server_id:string, port:number, data:Buffe
         config:config_http = {
             accept: "",
             body: null,
+            content_length: 0,
             domain: "",
             encryption: (encrypted === true)
                 ? "secure"
@@ -45,7 +46,6 @@ const http_parse = function http_parse(server_id:string, port:number, data:Buffe
             resource_absolute: "",
             resource_size: 0,
             resource_type: "other",
-            response_type: 0,
             timeout: 10000,
             user_agent: "",
             websocket_key: "",
@@ -72,26 +72,15 @@ const http_parse = function http_parse(server_id:string, port:number, data:Buffe
         };
     list.forEach(function http_parse_each(header:string, index:number):void {
         const values:[string, string] = pair(header);
-        if (values[0] === "sec-websocket-key") {
-            config.websocket_key = values[1] + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
-        } else if (values[0] === "accept") {
+        if (values[0] === "accept") {
             config.accept = values[1];
+        } else if (values[0] === "connection" && values[1] === "close") {
+            config.timeout = 0;
+        } else if (values[0] === "content-length" && (/^\d+$/).test(values[1]) === true) {
+            config.content_length = Number(values[1]);
         } else if (values[0] === "host") {
             get_domain(values[1]);
             config.host_index = index;
-        } else if (values[0] === "range") {
-            config.range = values[1];
-        } else if (values[0] === "referer:") {
-            config.referrer = values[1];
-        } else if (values[0] === "sec-websocket-protocol") {
-            config.websocket_nonce = header;
-            config.websocket_type = values[1];
-        } else if (values[0] === "connection" && values[1] === "close") {
-            config.timeout = 0;
-        } else if (values[0] === "transfer-encoding" && values[1] === "chunked") {
-            config.response_type = -1;
-        } else if (values[0] === "content-length" && (/^\d+$/).test(values[1]) === true) {
-            config.response_type = Number(values[1]);
         } else if (values[0] === "keep-alive" && typeof values[1] === "string" && (/timeout=\d+/).test(values[1]) === true) {
             let times:string = values[1].split("timeout=")[1].replace(/\s+/g, "");
             if (times.includes(",") === true) {
@@ -100,15 +89,26 @@ const http_parse = function http_parse(server_id:string, port:number, data:Buffe
             if (config.timeout > 0) {
                 config.timeout = Number(times);
             }
+        } else if (values[0] === "range") {
+            config.range = values[1];
+        } else if (values[0] === "referer:") {
+            config.referrer = values[1];
+        } else if (values[0] === "sec-websocket-key") {
+            config.websocket_key = values[1] + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
+        } else if (values[0] === "sec-websocket-protocol") {
+            config.websocket_nonce = header;
+            config.websocket_type = values[1];
+        } else if (values[0] === "services_http_test") {
+            config.http_test = true;
+        } else if (values[0] === "transfer-encoding" && values[1] === "chunked") {
+            config.content_length = -1;
+        } else if (values[0] === "upgrade-insecure-requests" && encrypted !== true && server !== null && server.config.upgrade === true && server.ports.secure > 0) {
+            config.http_upgrade = true;
         } else if (values[0] === "user-agent") {
             let ua:string[] = [];
             ua[0] = values[1].slice(values[1].indexOf("(") + 1, values[1].indexOf(")"));
             ua = ua[0].split(";");
             config.user_agent = `${ua[0]}, ${ua[1]}, ${config.user_agent.slice(config.user_agent.lastIndexOf(")") + 2)}`;
-        } else if (values[0] === "upgrade-insecure-requests" && encrypted !== true && server !== null && server.config.upgrade === true && server.ports.secure > 0) {
-            config.http_upgrade = true;
-        } else if (values[0] === "services_http_test") {
-            config.http_test = true;
         }
     });
     if (fragment > 0) {

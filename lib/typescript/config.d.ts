@@ -104,6 +104,7 @@ declare global {
     interface config_http {
         accept: string;
         body: Buffer;
+        content_length: number;
         domain: string;
         encryption: "open" | "secure";
         fragment: string;
@@ -122,7 +123,6 @@ declare global {
         resource_absolute: string;
         resource_size: number;
         resource_type: "directory" | "file" | "missing" | "other";
-        response_type: number;
         timeout: number;
         user_agent: string;
         websocket_key: string;
@@ -137,6 +137,13 @@ declare global {
         encrypted_self: boolean;
         response_body_raw: string;
         response_headers: string;
+    }
+
+    interface config_http_segment {
+        callback: (socket:websocket_client, data:Buffer, meta:config_http_request_output) => void;
+        data :Buffer;
+        meta: config_http_request_output;
+        socket: websocket_client;
     }
 
     interface config_log {

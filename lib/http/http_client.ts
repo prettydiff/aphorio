@@ -1,5 +1,6 @@
 
 import get_address from "../core/get_address.ts";
+import http_segment from "./http_segment.ts";
 import node from "../core/node.ts";
 import socket_extension from "../transmit/socket_extension.ts";
 import vars from "../core/vars.ts";
@@ -17,9 +18,6 @@ const http_client = function http_client(config:transmit_http_client):websocket_
                 port: config.port,
                 timeout: config.timeout,
             }) as websocket_client;
-    if (config.timeout > 0) {
-        socket.timeout = config.timeout;
-    }
     socket.on("error", function http_client_error(this:websocket_client, error:node_error):void {
         const socket:websocket_client = this;
         socket.destroy();
@@ -35,85 +33,23 @@ const http_client = function http_client(config:transmit_http_client):websocket_
                 response_body_raw: null,
                 response_headers: null
             };
-        socket.on("data", function http_client_extension_data(this:websocket_client, data_response:Buffer):void {
-            const socket:websocket_client = this,
-                response = function http_client_extension_data_response(payload:Buffer):void {
-                    const header:string = `${socket.http_header.replace(/\s+$/, "")}\r\n\r\n`;
-                    socket.http_header = "";
-                    socket.http_response_type = 0;
-                    socket.fragments = [];
-                    meta.response_body_raw = payload.toString();
-                    meta.response_headers = socket.http_header;
-                    config.callback_response(socket, Buffer.concat([Buffer.from(header), payload]), meta);
-                    meta.chunked = false;
-                    meta.chunks = 0;
-                },
-                segmentation = function http_client_extension_data_segmentation(data:Buffer):void {
-                    if (socket.fragments.length === 0) {
-                        const index:number = data.indexOf("\r\n\r\n");
-                        socket.http_header = (index > 0)
-                            ? data.subarray(0, index + 4).toString()
-                            : data.toString();
-                        data = (index < 0)
-                            ? Buffer.from("")
-                            : data.subarray(index + 4);
-                        if ((/transfer-encoding:\s*chunked/).test(socket.http_header.toLowerCase()) === true) {
-                            socket.http_response_type = -1;
-                        } else if ((/content-length:\s*\d+/).test(socket.http_header.toLowerCase()) === true) {
-                            const str:string = socket.http_header.toLowerCase().split("content-length:")[1],
-                                end_index:number = str.indexOf("\r\n");
-                            if (end_index > 0) {
-                                socket.http_response_type = Number(str.slice(0, end_index).trim());
-                            } else {
-                                socket.http_response_type = Number(str.trim());
-                            }
-                        }
-                    }
-                    if (socket.http_response_type === 0) {
-                        // no body
-                        const header:string = socket.http_header;
-                        socket.http_header = "";
-                        config.callback_response(socket, Buffer.from(header));
-                    } else if (socket.http_response_type === -1) {
-                        // chunked
-                        meta.chunked = true;
-                        meta.chunks = meta.chunks + 1;
-                        if (data.toString() === "\r\n0\r\n\r\n") {
-                            response(Buffer.concat(socket.fragments));
-                        } else if (data.indexOf("\r\n0\r\n\r\n") === data.byteLength - 7) {
-                            socket.fragments.push(data.subarray(0, data.byteLength - 7));
-                            response(Buffer.concat(socket.fragments));
-                        } else {
-                            socket.fragments.push(data.subarray(data.indexOf("\r\n", 2) + 2));
-                        }
-                    } else {
-                        // content-length
-                        meta.chunked = false;
-                        socket.fragments.push(data);
-                        const payload:Buffer = Buffer.concat(socket.fragments);
-                        if (payload.byteLength === socket.http_response_type) {
-                            meta.chunks = 1;
-                            response(Buffer.concat(socket.fragments));
-                        } else if (payload.byteLength > socket.http_response_type) {
-                            const ending:number = socket.http_response_type;
-                            meta.chunks = 1;
-                            response(payload);
-                            http_client_extension_data_segmentation(payload.subarray(ending));
-                        }
-                    }
-                };
-            segmentation(data_response);
+        socket.on("data", function http_client_data(this:websocket_client, data:Buffer):void {
+            http_segment({
+                callback: config.callback_response,
+                data: data,
+                meta: meta,
+                socket: this
+            });
         });
         if (config.timeout > 0) {
-            socket.on("timeout", function http_client_timeout(this:websocket_client):void {
+            socket.on("timeout", function http_client_ready_timeout(this:websocket_client):void {
                 const socket:websocket_client = this;
                 socket.destroy();
             });
         }
-        socket.fragments = [];
         socket.addresses = get_address(socket);
         socket_extension({
-            callback: function http_client_extensionCallback(client:websocket_client):void {
+            callback: function http_client_ready_extensionCallback(client:websocket_client):void {
                 client.write(config.message);
             },
             handler: null,

@@ -219,11 +219,12 @@ const socket_extension = function transmit_socketExtension(config:config_websock
                 const socket:websocket_client = this;
                 end(socket, error);
             };
-        config.socket.server_hash = config.server;  // identifies which local server the given socket is connected to
-        config.socket.segmentation = vars.data.server[config.server].config.message_segmentation; // maximum size of a WebSocket message frame body
+        config.socket.fragments = [];               // stores completed frame payloads, which may be fragments of a larger message
         config.socket.hash = config.identifier;     // assigns a unique identifier to the socket based upon the socket's credentials
         config.socket.proxy = config.proxy;         // assigns the relationship between a socket and its proxy, if any
         config.socket.role = config.role;           // assigns socket creation location
+        config.socket.segmentation = vars.data.server[config.server].config.message_segmentation; // maximum size of a WebSocket message frame body
+        config.socket.server_hash = config.server;  // identifies which local server the given socket is connected to
         config.socket.type_primary = config.type_primary;     // whether the socket is HTTP or WebSocket
         config.socket.type_secondary = config.type_secondary; // a secondary identifier to functionally name a common utility of sockets on a given server
         config.socket.userAgent = config.userAgent; // Attempts to describe the socket by originating OS and browser name/version
@@ -238,7 +239,6 @@ const socket_extension = function transmit_socketExtension(config:config_websock
                     config.socket.on("data", receiver);
                 }
                 config.socket.buffer = Buffer.from([]);   // stores a growing payload
-                config.socket.fragments = [];             // stores completed frame payloads, which may be fragments of a larger message
                 config.socket.frame = null;               // stores last received data frame header
                 config.socket.ping = ping;                // provides a means to insert a ping control frame and measure the round trip time of the returned pong frame
                 config.socket.pong = {};                  // stores termination times and callbacks for pong handling

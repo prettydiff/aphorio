@@ -98,28 +98,31 @@ const performance = function utilities_performance(input:services_test_performan
             callback(output);
         },
         test_http = function services_testPerformance_testHTTP():void {
-            const message:Buffer = (function services_testPerformance_testHTTP_message():Buffer {
-                const host:string = (node.net.isIPv6(input.location) === true)
-                    ? `[${input.location}]:${input.port}`
-                    : `${input.location}:${input.port}`
-                return Buffer.from([
-                    "GET / HTTP/1.1",
-                    `Host: ${host}`,
-                    "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:155.0) Gecko/20100101 Firefox/155.0",
-                    "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-                    "Accept-Language: en-US,en;q=0.9",
-                    "Accept-Encoding: gzip, deflate, br, zstd",
-                    "Connection: keep-alive",
-                    "Upgrade-Insecure-Requests: 1",
-                    "Sec-Fetch-Dest: document",
-                    "Sec-Fetch-Mode: navigate",
-                    "Sec-Fetch-Site: none",
-                    "Sec-Fetch-User: ?1",
-                    "Priority: u=0, i",
-                    "",
-                    ""
-                ].join("\r\n") + input.body);
-            }());
+            const timeout:number = Math.max(2000, Math.floor(input.body.length / 1000)),
+                message:Buffer = (function services_testPerformance_testHTTP_message():Buffer {
+                    const host:string = (node.net.isIPv6(input.location) === true)
+                        ? `[${input.location}]:${input.port}`
+                        : `${input.location}:${input.port}`;
+                    return Buffer.from([
+                        "GET / HTTP/1.1",
+                        `Host: ${host}`,
+                        "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:155.0) Gecko/20100101 Firefox/155.0",
+                        "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                        "Accept-Language: en-US,en;q=0.9",
+                        "Accept-Encoding: gzip, deflate, br, zstd",
+                        "Connection: keep-alive",
+                        "Upgrade-Insecure-Requests: 1",
+                        "Sec-Fetch-Dest: document",
+                        "Sec-Fetch-Mode: navigate",
+                        "Sec-Fetch-Site: none",
+                        "Sec-Fetch-User: ?1",
+                        "Priority: u=0, i",
+                        `Keep-Alive: timeout=${timeout}`,
+                        `Content-Length: ${Buffer.from(input.body).byteLength}`,
+                        "",
+                        ""
+                    ].join("\r\n") + input.body);
+                }());
             http_client({
                 callback_error: function services_testPerformance_testHTTP_error(socket:websocket_client, error:node_error):void {
                     times(error.message, message.byteLength, true);
@@ -148,7 +151,7 @@ const performance = function utilities_performance(input:services_test_performan
                 host: input.location,
                 message: message,
                 port: input.port,
-                timeout: 10000,
+                timeout: timeout,
                 type: "test-performance"
             });
         },

@@ -6,7 +6,7 @@ const http_write = function http_write(socket:websocket_client, payload:Buffer|s
     if (final === true && socket.timeout === 0) {
         setTimeout(function http_write_destroy():void {
             socket.destroy();
-        }, 500);
+        }, 2000);
     }
     message_inspection.send({
         count: 0,

@@ -137,9 +137,7 @@ const receiver = function transmit_receiver(this:websocket_client, buf:Buffer):v
                     const output:Buffer = (frame.opcode < 8)
                         ? Buffer.concat(socket.fragments)
                         : fragment;
-                    if (frame.opcode < 8) {
-                        socket.fragments = [];
-                    }
+                    socket.fragments = [];
                     return output;
                 }
                 return null;
