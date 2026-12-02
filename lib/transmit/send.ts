@@ -133,13 +133,15 @@ const send = function transmit_send(body:Buffer|socket_data|string, socket:webso
                         }
                         return frame;
                     }());
-                socket.queue.push(Buffer.concat([frameHeader, frameBody]));
-                if (finish === true) {
-                    if (socket.status === "open") {
-                        writeFrame();
+                if (socket.status === "open" || socket.status === "pending") {
+                    socket.queue.push(Buffer.concat([frameHeader, frameBody]));
+                    if (finish === true) {
+                        if (socket.status === "open") {
+                            writeFrame();
+                        }
+                    } else {
+                        transmit_send_fragmentation(false);
                     }
-                } else {
-                    transmit_send_fragmentation(false);
                 }
             };
         fragmentation(true);

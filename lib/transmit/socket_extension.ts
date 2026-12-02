@@ -200,6 +200,12 @@ const socket_extension = function transmit_socketExtension(config:config_websock
                 }
 
                 log.application(payload_log);
+                socket.fragments = null;
+                socket.handler = null;
+                socket.ping = null;
+                socket.pong = null;
+                socket.queue = null;
+                socket.queue_callback = null;
                 socket.removeAllListeners("close");
                 socket.removeAllListeners("data");
                 socket.removeAllListeners("end");
@@ -209,9 +215,16 @@ const socket_extension = function transmit_socketExtension(config:config_websock
                 socket.destroy();
                 socket_list_build();
             },
-            end_close = function transmit_socketExtension_endError(this:websocket_client):void {
+            closed = function transmit_socketExtension_closed(this:websocket_client):void {
                 // eslint-disable-next-line @typescript-eslint/no-this-alias
                 const socket:websocket_client = this;
+                socket.status = "closed";
+                end(socket, null);
+            },
+            ended = function transmit_socketExtension_ended(this:websocket_client):void {
+                // eslint-disable-next-line @typescript-eslint/no-this-alias
+                const socket:websocket_client = this;
+                socket.status = "end";
                 end(socket, null);
             },
             end_error = function transmit_socketExtension_endError(this:websocket_client, error:node_error):void {
@@ -258,13 +271,13 @@ const socket_extension = function transmit_socketExtension(config:config_websock
                 config.socket.on("end", death);
                 config.socket.on("error", death);
             } else {
-                config.socket.on("close", end_close);
-                config.socket.on("end", end_close);
+                config.socket.on("close", closed);
+                config.socket.on("end", ended);
                 config.socket.on("error", end_error);
             }
         } else {
-            config.socket.on("close", end_close);
-            config.socket.on("end", end_close);
+            config.socket.on("close", closed);
+            config.socket.on("end", ended);
             config.socket.on("error", end_error);
         }
         if (config.callback !== null && config.callback !== undefined) {

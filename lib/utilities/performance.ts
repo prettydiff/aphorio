@@ -201,12 +201,13 @@ const performance = function utilities_performance(input:services_test_performan
                                     }
                                 };
                                 if (index > 0) {
+                                    const send_delay = function services_testPerformance_testWebSocket_hash_create_send():void {
+                                        send(input.body, socket_test, 1);
+                                    };
                                     do {
                                         index = index - 1;
                                         if (input.call_stack === true) {
-                                            setTimeout(function services_testPerformance_testWebSocket_hash_create_send():void {
-                                                send(input.body, socket_test, 1);
-                                            }, 0);
+                                            setTimeout(send_delay, 0);
                                         } else {
                                             send(input.body, socket_test, 1);
                                         }
@@ -241,7 +242,7 @@ const performance = function utilities_performance(input:services_test_performan
             });
         },
         test_type = function services_testPerformance_testType():void {
-            //console.log("test index "+index_test+" "+(Number(process.hrtime.bigint() - time_start) / 1e9));
+            // console.log(index_test+" - "+(Number(process.hrtime.bigint() - time_start) / 1e9)+" - "+process.memoryUsage().rss.bytes_long());
             const mem:os_node_memoryUsage = process.memoryUsage();
             memory.push([mem.heapUsed, 0]);
             test_time.push([process.hrtime.bigint(), 0n, 0n]);

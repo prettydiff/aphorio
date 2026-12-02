@@ -15,7 +15,7 @@ function index():void {
             colonIndex:number = null,
             arg:type_options = null,
             value:string = null;
-        const modes:type_mode[] = ["certificate", "demo", "server", "test-dashboard", "test-proxy"],
+        const modes:type_mode[] = ["certificate", "demo", "server", "test-performance", "test-dashboard", "test-proxy"],
             assign = function index_assign(key:type_options, value:string):void {
                 if (key === "feature") {
                     if (vars.environment.features[value as type_dashboard_features] !== undefined) {
@@ -69,10 +69,12 @@ function index():void {
                 }
             }
         } while (index > 0);
+        if (modes.indexOf(vars.options.mode) < 0) {
+            log.shell([`Mode not supported - ${vars.options.mode}`]);
+            process.exit(1);
+        }
         if (vars.options.mode === "test-dashboard" || vars.options.mode === "test-performance" || vars.options.mode === "test-proxy") {
             vars.test.testing = true;
-        } else if (vars.options.feature !== "") {
-            vars.options.mode = "shell";
         }
 
         vars.path.project = (vars.test.testing === true)

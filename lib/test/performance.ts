@@ -582,6 +582,11 @@ const test_performance = function test_performance():void {
                 memory,
                 os
             ]);
+            html_output.push("<ul>")
+            html_output.push(`<li><strong>OS</strong> <span>${vars.os.main.os.name} ${vars.os.main.os.release}</span></li>`);
+            html_output.push(`<li><strong>Memory</strong> <span>${vars.os.main.machine.memory.total.bytes()} at ${vars.os.main.machine.memory.speed}, ${vars.os.main.machine.memory.free.bytes()} free</span></li`);
+            html_output.push(`<li><strong>CPU</strong> <span>${vars.os.main.machine.cpu.name} at ${vars.os.main.machine.cpu.frequency}MHz</span></li>`);
+            html_output.push("</ul>");
             html_output.push(`<tr><th colspan="4">${message(0)}</th></tr>`);
             log.shell([
                 "",
