@@ -5,7 +5,7 @@ const ui_application_logs = function ui_application_logs():void {
     const application_logs:section_applicationLogs = {
         events: {
             resize: function dashboard_sections_applicationLog_resize():void {
-                const output_height:number = window.innerHeight - 50;
+                const output_height:number = window.innerHeight - 220;
                 dashboard.sections["application-logs"].nodes.list.style.height = `${output_height / 10}em`;
             }
         },

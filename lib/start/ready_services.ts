@@ -21,6 +21,9 @@ const ready_services = function start_readyServices(count_task:number):void {
             count_servers = count_servers + 1;
             if (count_servers === total) {
                 if (testing === true) {
+                    if (vars.options.mode === "test-dashboard") {
+                        startup_logger();
+                    }
                     test_remove(vars.path.project, test_index_dashboard);
                 } else if (vars.options.mode === "demo" || vars.options.mode === "test-performance" || vars.options.mode === "server") {
                     startup_logger();

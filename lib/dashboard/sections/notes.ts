@@ -14,7 +14,7 @@ const ui_notes = function ui_notes():void {
                 dashboard.sections["notes"].timer = setTimeout(dashboard.sections["notes"].tools.save, 5000);
             },
             resize: function dashboard_sections_notes_resize():void {
-                const outer_height:number = (window.innerHeight - 235) / 10;
+                const outer_height:number = (window.innerHeight - 196) / 12;
                 dashboard.sections["notes"].nodes.textarea.style.height = `${outer_height}em`;
             }
         },

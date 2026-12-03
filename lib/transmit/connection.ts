@@ -677,18 +677,3 @@ const connection = function transmit_connection(this:core_server_instance, TLS_s
 };
 
 export default connection;
-
-
-/**
- * 
- * 1. /assets will be the only path source
- *    a. external resources will require a user symlink
- * 2. every new http GET socket will store a path to its first resource
- *    a. all further requests on that socket will be relative to that page's path if resource not beginning with "/"
- *    b. all further requests on that socket will be relative to "/assets" if beginning with "/"
- * 
- * testing
- * 1. must include tests for subdomains
- * 2. must include tests for a page with relative assets in a child directory with page address ending in slash
- * 3. must include tests for a page with relative assets in a child directory with page address not ending in slash
- */
