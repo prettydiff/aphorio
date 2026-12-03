@@ -1,5 +1,6 @@
 
 import message_inspection from "../services/message_inspection.ts";
+import vars from "../core/vars.ts";
 
 const send = function transmit_send(body:Buffer|socket_data|string, socket:websocket_client, opcode:0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15):void {
     if (socket === undefined || socket === null) {
@@ -38,7 +39,7 @@ const send = function transmit_send(body:Buffer|socket_data|string, socket:webso
     let dataPackage:Buffer = (isBuffer === true)
         ? body as Buffer
         : Buffer.from(stringBody);
-    if (opcode !== 3 || (opcode === 3 && socketData.service !== "services_message_inspection")) {
+    if (vars.options.mode === "server" && (opcode !== 3 || (opcode === 3 && socketData.service !== "services_message_inspection"))) {
         message_inspection.send({
             count: 0,
             direction: "out",
@@ -151,7 +152,7 @@ const send = function transmit_send(body:Buffer|socket_data|string, socket:webso
         frameHeader[0] = 128 + opcode;
         frameHeader[1] = frameBody.length;
         socket.queue.push(Buffer.concat([frameHeader, frameBody]));
-        if (socket.status === "open") {
+        if (socket.status === "open" || socket.status === "pending") {
             writeFrame();
         }
     }

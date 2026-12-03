@@ -70,6 +70,7 @@ interface websocket_client extends node_tls_TLSSocket {
     addresses: transmit_addresses_socket;
     buffer: Buffer;
     fragments: Buffer[];
+    fragments_size: number;
     frame: websocket_frame;
     handler: websocket_message_handler;
     hash: string;

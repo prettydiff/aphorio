@@ -2,6 +2,7 @@
 import message_inspection from "../services/message_inspection.ts";
 import node from "../core/node.ts";
 import send from "./send.ts";
+import vars from "../core/vars.ts";
 
 const receiver = function transmit_receiver(this:websocket_client, buf:Buffer):void {
     //    RFC 6455, 5.2.  Base Framing Protocol
@@ -25,6 +26,7 @@ const receiver = function transmit_receiver(this:websocket_client, buf:Buffer):v
     //    +---------------------------------------------------------------+
 
     const socket:websocket_client = this as websocket_client,
+        maximum:number = node.os.freemem() / 10,
         frame_reader = function transmit_receiver_frameReader(input:Buffer):websocket_frame {
             const bits0:string = input[0].toString(2).padStart(8, "0"), // bit string - convert byte number (0 - 255) to 8 bits
                 mask:boolean = input[1] > 127,
@@ -38,14 +40,25 @@ const receiver = function transmit_receiver(this:websocket_client, buf:Buffer):v
                     ? 2 + keyOffset
                     : (len === 126)
                         ? 4 + keyOffset
-                        : 10 + keyOffset,
-                lengthExtended:number = (len < 126)
-                    ? (len === 0)
-                        ? input.length - startByte
-                        : len
-                    : (len === 126)
-                        ? input.subarray(2, 4).readUInt16BE(0)
-                        : input.subarray(4, 10).readUIntBE(0, 6);
+                        : 10 + keyOffset;
+            if (input.length > maximum) {
+                send("max size exceeded.", socket, 8);
+                setTimeout(function transmit_receiver_frameReader_delay():void {
+                    socket.destroy();
+                }, 50);
+                return null;
+            }
+            if (input.length < startByte) {
+                return null;
+            }
+            if (len === 0) {
+                return transmit_receiver_frameReader(input.subarray(startByte));
+            }
+            const lengthExtended:number = (len < 126)
+                ? len
+                : (len === 126)
+                    ? input.subarray(2, 4).readUInt16BE(0)
+                    : input.subarray(4, 10).readUIntBE(0, 6);
             return {
                 extended: lengthExtended,
                 fin: (input[0] > 127),
@@ -96,7 +109,11 @@ const receiver = function transmit_receiver(this:websocket_client, buf:Buffer):v
 
                     // 2. evaluate the frame header if one is not stored
                     if (socket.frame === null) {
-                        socket.frame = frame_reader(socket.buffer);
+                        const frame_instance:websocket_frame = frame_reader(socket.buffer);
+                        if (frame_instance === null) {
+                            return null;
+                        }
+                        socket.frame = frame_instance;
                         socket.frame.size_fragment = buf.length;
                     }
                 }
@@ -118,6 +135,14 @@ const receiver = function transmit_receiver(this:websocket_client, buf:Buffer):v
                 // control messages are single frames and can be intermixed between frames of a single data message
                 if (frame.opcode < 8) {
                     socket.fragments.push(fragment);
+                    socket.fragments_size = socket.fragments_size + fragment.byteLength;
+                    if (socket.fragments_size > maximum) {
+                        send("max size exceeded.", socket, 8);
+                        setTimeout(function transmit_receiver_frameReader_delay():void {
+                            socket.destroy();
+                        }, 50);
+                        return null;
+                    }
                 }
 
                 // 7. remove the frame data from the socket's buffer
@@ -137,7 +162,10 @@ const receiver = function transmit_receiver(this:websocket_client, buf:Buffer):v
                     const output:Buffer = (frame.opcode < 8)
                         ? Buffer.concat(socket.fragments)
                         : fragment;
-                    socket.fragments = [];
+                    if (frame.opcode < 8) {
+                        socket.fragments = [];
+                        socket.fragments_size = 0;
+                    }
                     return output;
                 }
                 return null;
@@ -173,16 +201,18 @@ const receiver = function transmit_receiver(this:websocket_client, buf:Buffer):v
                 }
             } else {
                 socket.handler(socket, payload, frame);
-                message_inspection.send({
-                    count: 0,
-                    direction: "in",
-                    maximum_size: 0,
-                    message: new node.stringDecoder.StringDecoder("utf8").end(payload),
-                    service: socket.server_hash,
-                    throttle_size: 0,
-                    throttle_time: 0,
-                    type: "web-server"
-                });
+                if (vars.options.mode === "server") {
+                    message_inspection.send({
+                        count: 0,
+                        direction: "in",
+                        maximum_size: 0,
+                        message: new node.stringDecoder.StringDecoder("utf8").end(payload),
+                        service: socket.server_hash,
+                        throttle_size: 0,
+                        throttle_time: 0,
+                        type: "web-server"
+                    });
+                }
             }
         };
     let recursion:boolean = false;

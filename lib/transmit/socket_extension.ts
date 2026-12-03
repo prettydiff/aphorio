@@ -233,6 +233,7 @@ const socket_extension = function transmit_socketExtension(config:config_websock
                 end(socket, error);
             };
         config.socket.fragments = [];               // stores completed frame payloads, which may be fragments of a larger message
+        config.socket.fragments_size = 0;           // stores a running joined fragment size so that it does not require computation
         config.socket.hash = config.identifier;     // assigns a unique identifier to the socket based upon the socket's credentials
         config.socket.proxy = config.proxy;         // assigns the relationship between a socket and its proxy, if any
         config.socket.role = config.role;           // assigns socket creation location
