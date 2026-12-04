@@ -17,7 +17,7 @@ const message_handler:transmit_socket_messageHandler = {
         }
     },
     test_performance: function transmit_messageHandler_testPerformance(socket:websocket_client, bufferData:Buffer):void {
-        send(bufferData.toString(), socket, 1);
+        send(bufferData, socket, 2);
     },
     test_websocket: function transmit_messageHandler_testWebsocket(socket:websocket_client, bufferData:Buffer):void {
         send(`Response message.\n\n${bufferData.toString()}`, socket, 1);

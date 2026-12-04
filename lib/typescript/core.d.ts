@@ -372,6 +372,7 @@ interface core_vars_data_store {
 
 interface core_vars_environment {
     compose_status: string;
+    counter: store_number;
     // css for generated web pages and file system display
     css_basic: string;
     // css for the dashboard application

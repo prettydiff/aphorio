@@ -8,6 +8,7 @@ const send = function transmit_send(body:Buffer|socket_data|string, socket:webso
     }
     const writeFrame = function transmit_send_writeFrame():void {
             const writeCallback = function transmit_send_writeFrame_writeCallback():void {
+                socket.queue[socket.queue_index] = null;
                 socket.queue_index = socket.queue_index + 1;
                 if (socket.queue.length > socket.queue_index) {
                     transmit_send_writeFrame();
@@ -20,10 +21,13 @@ const send = function transmit_send(body:Buffer|socket_data|string, socket:webso
                     }
                 }
             };
+            if (socket.writable === false) {
+                return;
+            }
             if (socket.status === "open") {
                 socket.status = "pending";
             }
-            if (socket.write(socket.queue[socket.queue_index]) === true) {
+            if (socket.write(Buffer.concat(socket.queue[socket.queue_index])) === true) {
                 writeCallback();
             } else {
                 socket.once("drain", writeCallback);
@@ -134,8 +138,8 @@ const send = function transmit_send(body:Buffer|socket_data|string, socket:webso
                         }
                         return frame;
                     }());
-                if (socket.status === "open" || socket.status === "pending") {
-                    socket.queue.push(Buffer.concat([frameHeader, frameBody]));
+                socket.queue.push([frameHeader, frameBody]);
+                if (socket.status === "open") {
                     if (finish === true) {
                         if (socket.status === "open") {
                             writeFrame();
@@ -148,11 +152,11 @@ const send = function transmit_send(body:Buffer|socket_data|string, socket:webso
         fragmentation(true);
     } else if (opcode === 8 || opcode === 9 || opcode === 10 || opcode === 11 || opcode === 12 || opcode === 13 || opcode === 14 || opcode === 15) {
         const frameHeader:Buffer = Buffer.alloc(2),
-            frameBody:Buffer = dataPackage.subarray(0, 125);
+            frameBody:Buffer = Buffer.from(body as Buffer).subarray(0, 125);
         frameHeader[0] = 128 + opcode;
         frameHeader[1] = frameBody.length;
-        socket.queue.push(Buffer.concat([frameHeader, frameBody]));
-        if (socket.status === "open" || socket.status === "pending") {
+        socket.queue.splice(0, 0, [frameHeader, frameBody]);
+        if (socket.status === "open") {
             writeFrame();
         }
     }

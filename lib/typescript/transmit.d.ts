@@ -68,9 +68,8 @@ interface transmit_udp extends node_dgram_Socket {
 
 interface websocket_client extends node_tls_TLSSocket {
     addresses: transmit_addresses_socket;
-    buffer: Buffer;
+    buffer: Buffer[];
     fragments: Buffer[];
-    fragments_size: number;
     frame: websocket_frame;
     handler: websocket_message_handler;
     hash: string;
@@ -84,13 +83,15 @@ interface websocket_client extends node_tls_TLSSocket {
         [key:string]: websocket_pong;
     };
     proxy: websocket_client;
-    queue: Buffer[];
+    queue: [Buffer, Buffer][];
     queue_callback?: () => void;
     queue_index:number;
     role: "client"|"server";
     secure: boolean;
     segmentation: number;
     server_hash: string;
+    size_buffer: number;
+    size_fragments: number;
     status: type_socket_status;
     timeout: number;
     type_primary: "http" | "ws";

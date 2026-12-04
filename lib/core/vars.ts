@@ -151,6 +151,8 @@ const vars:core_vars = {
         environment: {
             // whether the application believes docker and docker compose are executing as an OS service
             compose_status: null,
+            // an arbitrary store of incrementor to help with troubleshooting
+            counter: {},
             // less css for system generated web pages on web servers
             css_basic: "",
             // more complete css for the dashboard

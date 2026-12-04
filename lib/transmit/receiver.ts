@@ -26,7 +26,17 @@ const receiver = function transmit_receiver(this:websocket_client, buf:Buffer):v
     //    +---------------------------------------------------------------+
 
     const socket:websocket_client = this as websocket_client,
-        maximum:number = node.os.freemem() / 10,
+        maximum = function transmit_receiver_maximum(size:number):boolean {
+            const max:number = node.os.freemem() / 10;
+            if (size > max) {
+                send("max size exceeded.", socket, 8);
+                setTimeout(function transmit_receiver_frameReader_delay():void {
+                    socket.destroy();
+                }, 50);
+                return true;
+            }
+            return false;
+        },
         frame_reader = function transmit_receiver_frameReader(input:Buffer):websocket_frame {
             const bits0:string = input[0].toString(2).padStart(8, "0"), // bit string - convert byte number (0 - 255) to 8 bits
                 mask:boolean = input[1] > 127,
@@ -41,14 +51,7 @@ const receiver = function transmit_receiver(this:websocket_client, buf:Buffer):v
                     : (len === 126)
                         ? 4 + keyOffset
                         : 10 + keyOffset;
-            if (input.length > maximum) {
-                send("max size exceeded.", socket, 8);
-                setTimeout(function transmit_receiver_frameReader_delay():void {
-                    socket.destroy();
-                }, 50);
-                return null;
-            }
-            if (input.length < startByte) {
+            if (maximum(input.byteLength) === true) {
                 return null;
             }
             if (len === 0) {
@@ -71,7 +74,7 @@ const receiver = function transmit_receiver(this:websocket_client, buf:Buffer):v
                 rsv1: (bits0.charAt(1) === "1"),
                 rsv2: (bits0.charAt(2) === "1"),
                 rsv3: (bits0.charAt(3) === "1"),
-                size_buffer: socket.buffer.length,
+                size_buffer: socket.size_buffer,
                 size_fragment: 0,
                 startByte: startByte
             };
@@ -103,23 +106,29 @@ const receiver = function transmit_receiver(this:websocket_client, buf:Buffer):v
                 // 4. Multiple frames can be joined into a single buffer from a single data event.
 
                 let fragment:Buffer = null;
-                if (recursion === false) {
-                    // 1. add the latest data to the existing buffer of socket data
-                    socket.buffer = Buffer.concat([socket.buffer, buf]);
+                const buffer_instance:Buffer = (function transmit_receiver_evaluation_payload_bufferInstance():Buffer {
+                    if (recursion === false) {
+                        // 1. add the latest data to the existing buffer of socket data
+                        socket.buffer.push(buf);
+                        socket.size_buffer = socket.size_buffer + buf.byteLength;
 
-                    // 2. evaluate the frame header if one is not stored
-                    if (socket.frame === null) {
-                        const frame_instance:websocket_frame = frame_reader(socket.buffer);
-                        if (frame_instance === null) {
-                            return null;
+                        // 2. evaluate the frame header if one is not stored
+                        const buffer_payload:Buffer = Buffer.concat(socket.buffer);
+                        if (socket.frame === null) {
+                            const frame_instance:websocket_frame = frame_reader(buffer_payload);
+                            if (frame_instance === null) {
+                                return null;
+                            }
+                            socket.frame = frame_instance;
+                            socket.frame.size_fragment = buf.length;
                         }
-                        socket.frame = frame_instance;
-                        socket.frame.size_fragment = buf.length;
+                        return buffer_payload;
                     }
-                }
+                    return Buffer.concat(socket.buffer);
+                }());
 
                 // 3. exit when the current buffer is smaller than the frame size
-                if (socket.buffer.length < socket.frame.extended + socket.frame.startByte) {
+                if (socket.size_buffer < socket.frame.extended + socket.frame.startByte) {
                     recursion = false;
                     return null;
                 }
@@ -128,30 +137,27 @@ const receiver = function transmit_receiver(this:websocket_client, buf:Buffer):v
                 frame = socket.frame;
 
                 // 5. unmask the complete frame
-                fragment = unmask(socket.buffer.subarray(frame.startByte, frame.startByte + frame.extended), frame.maskKey);
+                fragment = unmask(buffer_instance.subarray(frame.startByte, frame.startByte + frame.extended), frame.maskKey);
 
                 // 6. if the frame is a data frame add it to the list of message fragments.
                 // data messages can comprise multiple frames that must come in order without intermixing
                 // control messages are single frames and can be intermixed between frames of a single data message
                 if (frame.opcode < 8) {
                     socket.fragments.push(fragment);
-                    socket.fragments_size = socket.fragments_size + fragment.byteLength;
-                    if (socket.fragments_size > maximum) {
-                        send("max size exceeded.", socket, 8);
-                        setTimeout(function transmit_receiver_frameReader_delay():void {
-                            socket.destroy();
-                        }, 50);
+                    socket.size_fragments = socket.size_fragments + fragment.byteLength;
+                    if (maximum(socket.size_fragments) === true) {
                         return null;
                     }
                 }
 
                 // 7. remove the frame data from the socket's buffer
-                socket.buffer = socket.buffer.subarray(frame.startByte + frame.extended);
+                socket.buffer = [buffer_instance.subarray(frame.startByte + frame.extended)];
+                socket.size_buffer = socket.buffer[0].byteLength;
 
                 // 8. evaluate the next frame header from the remaining buffer data, if any, to determine needs for recursion
-                socket.frame = (socket.buffer.length < 2)
+                socket.frame = (socket.size_buffer < 2)
                     ? null
-                    : frame_reader(socket.buffer);
+                    : frame_reader(socket.buffer[0]);
                 recursion = (socket.frame !== null);
                 if (recursion === true) {
                     socket.frame.size_fragment = 0;
@@ -164,7 +170,7 @@ const receiver = function transmit_receiver(this:websocket_client, buf:Buffer):v
                         : fragment;
                     if (frame.opcode < 8) {
                         socket.fragments = [];
-                        socket.fragments_size = 0;
+                        socket.size_fragments = 0;
                     }
                     return output;
                 }

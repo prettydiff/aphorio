@@ -233,7 +233,6 @@ const socket_extension = function transmit_socketExtension(config:config_websock
                 end(socket, error);
             };
         config.socket.fragments = [];               // stores completed frame payloads, which may be fragments of a larger message
-        config.socket.fragments_size = 0;           // stores a running joined fragment size so that it does not require computation
         config.socket.hash = config.identifier;     // assigns a unique identifier to the socket based upon the socket's credentials
         config.socket.proxy = config.proxy;         // assigns the relationship between a socket and its proxy, if any
         config.socket.role = config.role;           // assigns socket creation location
@@ -252,12 +251,14 @@ const socket_extension = function transmit_socketExtension(config:config_websock
                 if (config.socket.handler !== null && config.socket.handler !== undefined) {
                     config.socket.on("data", receiver);
                 }
-                config.socket.buffer = Buffer.from([]);   // stores a growing payload
+                config.socket.buffer = [];                // stores a growing payload
                 config.socket.frame = null;               // stores last received data frame header
                 config.socket.ping = ping;                // provides a means to insert a ping control frame and measure the round trip time of the returned pong frame
                 config.socket.pong = {};                  // stores termination times and callbacks for pong handling
                 config.socket.queue = [];                 // stores messages for transmit, because websocket protocol cannot intermix messages
                 config.socket.queue_index = 0;            // indicates current position in message queue
+                config.socket.size_buffer = 0;            // stores a running size of incoming data from the network
+                config.socket.size_fragments = 0;         // stores a running joined fragment size so that it does not require computation
             }
             config.socket.status = "open"; // sets the status flag for the socket
             if (config.single_socket === true) {
