@@ -173,6 +173,9 @@ const connection = function transmit_connection(this:core_server_instance, TLS_s
                             http_segment({
                                 callback: function transmit_connection_extend_hash_dataHTTP_data_callback(socket_callback:websocket_client, data_complete:Buffer):void {
                                     const config:config_http = http_parse(socket_callback.server_hash, socket_callback.addresses.local.port, data_complete);
+                                    if (typeof config_http.resource === "string" && config_http.resource.length > 0) {
+                                        config.resource = config_http.resource;
+                                    }
                                     http(config, socket_callback);
                                 },
                                 data: data,
@@ -433,11 +436,11 @@ const connection = function transmit_connection(this:core_server_instance, TLS_s
                                     resource_input = (typeof resource_input === "string")
                                         ? resource_input.trim()
                                         : "";
-                                    const wildcard:boolean = (/\/\*$/).test(resource_input) === true;
+                                    const wildcard:boolean = (/\*$/).test(resource_input) === true;
                                     if (config_http.resource.replace(/(\/|\\)$/, "") === resource_input.replace(/(\/|\\)$/, "")) {
                                         count = count + 1;
                                         matches.push([index, count, resource_input, false]);
-                                    } else if (wildcard === true && config_http.resource.indexOf(resource_input.replace(/\/\*$/, "/")) === 0) {
+                                    } else if (wildcard === true && (config_http.resource.indexOf(resource_input.replace(/\*$/, "")) === 0 || `${config_http.resource}/`.indexOf(resource_input.replace(/\*$/, "")) === 0)) {
                                         count = count + 1;
                                         matches.push([index, count, resource_input, true]);
                                     } else if (count > 0 && (resource_input === null || resource_input === undefined || resource_input === "")) {

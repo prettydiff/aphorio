@@ -24,6 +24,7 @@
                 {"description":"Redirect to encrypted yahoo","incoming":{"domain":"localhost","resource":"/google_6/*"},"outgoing":{"domain":"yahoo.com/","encryption":"secure","resource":"/"}},
                 {"description":"Redirect to encrypted google using multiple criteria","incoming":{"domain":"localhost","port":0,"resource":"/google_6/*"},"outgoing":{"domain":"google.com/","encryption":"secure","resource":"/"}},
                 {"description":"Redirect to encrypted google from method POST to method GET","incoming":{"method":"post","resource":"/google_7/*"},"outgoing":{"domain":"google.com/","encryption":"secure","method":"get","resource":"/"}},
+                {"description":"Redirect using a wildcard rule that does not use a slash","incoming":{"resource":"/google_8*"},"outgoing": {"domain":"google.com/","encryption":"secure","method":"get","resource":"/"}},
                 {"description":"Redirect folder to different server","incoming":{"resource":"/folder_1/*"},"outgoing":{"port":0,"resource":"/"}}
             ],
             "redirect_asset":{

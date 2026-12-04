@@ -81,7 +81,7 @@ const create_proxy = function transmit_createProxy(config:config_proxy_create):v
                                 if (socket.http_rule_resource_in !== null && socket.http_rule_resource_out !== null) {
                                     header[1] = (function transmit_createProxy_callback_modifyHeaders_resource():string {
                                         // wildcard resource match
-                                        if ((/\/\*$/).test(socket.http_rule_resource_in) === true) {
+                                        if ((/\*$/).test(socket.http_rule_resource_in) === true) {
                                             const rule:string = socket.http_rule_resource_in.replace(/\*$/, ""),
                                                 resource:string = `${config_http.resource.replace(/\/$/, "")}/`;
                                             return resource.replace(rule, socket.http_rule_resource_out);

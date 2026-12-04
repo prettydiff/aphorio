@@ -36,7 +36,7 @@ const index_proxy = function test_indexProxy(generate_servers:boolean):void {
             vars.environment.interfaces.push("test.localhost");
             vars.data.server[vars.test.servers[0].id].config.proxy[1].outgoing.port = vars.data.server[vars.test.servers[3].id].ports.open;
             vars.data.server[vars.test.servers[0].id].config.proxy[8].incoming.port = vars.data.server[vars.test.servers[0].id].ports.open;
-            vars.data.server[vars.test.servers[0].id].config.proxy[10].outgoing.port = vars.data.server[vars.test.servers[3].id].ports.open;
+            vars.data.server[vars.test.servers[0].id].config.proxy[11].outgoing.port = vars.data.server[vars.test.servers[3].id].ports.open;
             vars.data.server[vars.test.servers[1].id].config.redirect_domain["localhost"][1] = vars.data.server[vars.test.servers[0].id].ports.open;
             vars.data.server[vars.test.servers[2].id].config.redirect_domain["localhost.secure"][1] = vars.data.server[vars.test.servers[0].id].ports.secure;
             list_proxy_tests[1].unit[1].value = (list_proxy_tests[1].unit[1].value as string).replace("http://localhost:0/", `http://localhost:${vars.test.servers[0].port_open.toString()}/`);
@@ -65,7 +65,7 @@ const index_proxy = function test_indexProxy(generate_servers:boolean):void {
                         },
                         proxy: [
                             {
-                                "description": "directory list of server's directory named 'folder'",
+                                description: "directory list of server's directory named 'folder'",
                                 incoming: {
                                     resource: "/path/"
                                 },
@@ -74,7 +74,7 @@ const index_proxy = function test_indexProxy(generate_servers:boolean):void {
                                 }
                             },
                             {
-                                "description": "redirect subdomain to different server",
+                                description: "redirect subdomain to different server",
                                 incoming: {
                                     domain: "test.localhost",
                                     resource: "/*"
@@ -85,7 +85,7 @@ const index_proxy = function test_indexProxy(generate_servers:boolean):void {
                                 }
                             },
                             {
-                                "description": "Redirect to google without scheme or slash",
+                                description: "Redirect to google without scheme or slash",
                                 incoming: {
                                     resource: "/google_1/*"
                                 },
@@ -95,7 +95,7 @@ const index_proxy = function test_indexProxy(generate_servers:boolean):void {
                                 }
                             },
                             {
-                                "description": "Redirect to google without slash",
+                                description: "Redirect to google without slash",
                                 incoming: {
                                     resource: "/google_2/*"
                                 },
@@ -105,7 +105,7 @@ const index_proxy = function test_indexProxy(generate_servers:boolean):void {
                                 }
                             },
                             {
-                                "description": "Redirect to google",
+                                description: "Redirect to google",
                                 incoming: {
                                     resource: "/google_3/*"
                                 },
@@ -115,7 +115,7 @@ const index_proxy = function test_indexProxy(generate_servers:boolean):void {
                                 }
                             },
                             {
-                                "description": "Redirect to encrypted google using scheme",
+                                description: "Redirect to encrypted google using scheme",
                                 incoming: {
                                     resource: "/google_4/*"
                                 },
@@ -125,7 +125,7 @@ const index_proxy = function test_indexProxy(generate_servers:boolean):void {
                                 }
                             },
                             {
-                                "description": "Redirect to encrypted google using rule",
+                                description: "Redirect to encrypted google using rule",
                                 incoming: {
                                     resource: "/google_5/*"
                                 },
@@ -136,7 +136,7 @@ const index_proxy = function test_indexProxy(generate_servers:boolean):void {
                                 }
                             },
                             {
-                                "description": "Redirect to encrypted yahoo",
+                                description: "Redirect to encrypted yahoo",
                                 incoming: {
                                     domain: "localhost",
                                     resource: "/google_6/*"
@@ -148,7 +148,7 @@ const index_proxy = function test_indexProxy(generate_servers:boolean):void {
                                 }
                             },
                             {
-                                "description": "Redirect to encrypted google using multiple criteria",
+                                description: "Redirect to encrypted google using multiple criteria",
                                 incoming: {
                                     domain: "localhost",
                                     port: 0,
@@ -161,7 +161,7 @@ const index_proxy = function test_indexProxy(generate_servers:boolean):void {
                                 }
                             },
                             {
-                                "description": "Redirect to encrypted google from method POST to method GET",
+                                description: "Redirect to encrypted google from method POST to method GET",
                                 incoming: {
                                     method: "post",
                                     resource: "/google_7/*"
@@ -174,7 +174,19 @@ const index_proxy = function test_indexProxy(generate_servers:boolean):void {
                                 }
                             },
                             {
-                                "description": "Redirect folder to different server",
+                                description: "Redirect using a wildcard rule that does not use a slash",
+                                incoming: {
+                                    resource: "/google_8*"
+                                },
+                                outgoing: {
+                                    domain: "google.com/",
+                                    encryption: "secure",
+                                    method: "get",
+                                    resource: "/"
+                                }
+                            },
+                            {
+                                description: "Redirect folder to different server",
                                 incoming: {
                                     resource: "/folder_1/*"
                                 },

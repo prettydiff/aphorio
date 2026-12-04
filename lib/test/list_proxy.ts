@@ -109,6 +109,78 @@ const test_listProxy = function test_listProxy():test_list_proxy {
             ]
         },
         {
+            name: "Do not redirect asset from /google_1.png to google.com",
+            request: {
+                body: "test body",
+                encryption: false,
+                host: "localhost",
+                method: "GET",
+                port: "server_0",
+                resource: "/google_1.png",
+                timeout: 1000
+            },
+            unit: [
+                {
+                    property: "headers",
+                    qualifier: "contains",
+                    value: "404 NOT FOUND"
+                },
+                {
+                    property: "body",
+                    qualifier: "lesser",
+                    value: 2000
+                }
+            ]
+        },
+        {
+            name: "Redirect asset from /google_8.png to google.com/.png",
+            request: {
+                body: "test body",
+                encryption: false,
+                host: "localhost",
+                method: "GET",
+                port: "server_0",
+                resource: "/google_8.png",
+                timeout: 1000
+            },
+            unit: [
+                {
+                    property: "body",
+                    qualifier: "contains",
+                    value: "The requested URL <code>/.png/</code> was not found on this server."
+                },
+                {
+                    property: "body",
+                    qualifier: "lesser",
+                    value: 2000
+                }
+            ]
+        },
+        {
+            name: "Redirect asset from /google_8 to google.com/",
+            request: {
+                body: "test body",
+                encryption: false,
+                host: "localhost",
+                method: "GET",
+                port: "server_0",
+                resource: "/google_8",
+                timeout: 1000
+            },
+            unit: [
+                {
+                    property: "body",
+                    qualifier: "contains",
+                    value: "<TITLE>301 Moved</TITLE></HEAD><BODY>"
+                },
+                {
+                    property: "body",
+                    qualifier: "lesser",
+                    value: 1e3
+                }
+            ]
+        },
+        {
             name: "Redirect asset from /google_2 to google.com without slash",
             request: {
                 body: "test body",
