@@ -46,6 +46,7 @@ interface services_dashboard_open {
     request_http: string;
     request_ws: string;
     runtime: string;
+    runtime_version: string;
     server: services_server_update;
     services_app: core_service_internal[];
     sockets: services_socket_application;
@@ -220,6 +221,7 @@ interface services_os_main {
         platform: string;
         ppid: number;
         runtime: string;
+        runtime_version: string;
         uptime: number;
         versions: store_string;
     };

@@ -378,6 +378,7 @@ const os_demo = function utilities_osDemo(type_os:type_os_services, callback:(ou
                 platform: "linux",
                 ppid: 3451950,
                 runtime: "node",
+                runtime_version: "26.7.0",
                 uptime: 0.271590891,
                 versions: {
                     node: "26.7.0",

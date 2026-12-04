@@ -59,6 +59,8 @@ const ui_test_performance = function ui_test_performance():void {
                 dashboard.sections["test-performance"].nodes.button_execute.onclick = dashboard.sections["test-performance"].events.submit;
                 if (dashboard.global.state.test_performance !== undefined) {
                     dashboard.sections["test-performance"].nodes.body.onblur = dashboard.utility.setState;
+                    dashboard.sections["test-performance"].nodes.call_stack_false.onblur = dashboard.utility.setState;
+                    dashboard.sections["test-performance"].nodes.call_stack_true.onblur = dashboard.utility.setState;
                     dashboard.sections["test-performance"].nodes.connect_address.onblur = dashboard.utility.setState;
                     dashboard.sections["test-performance"].nodes.connect_port.onblur = dashboard.utility.setState;
                     dashboard.sections["test-performance"].nodes.encrypt_false.onclick = dashboard.utility.setState;
@@ -71,6 +73,11 @@ const ui_test_performance = function ui_test_performance():void {
                     dashboard.sections["test-performance"].nodes.type_http.onclick = dashboard.sections["test-performance"].events.type;
                     dashboard.sections["test-performance"].nodes.type_websocket.onclick = dashboard.sections["test-performance"].events.type;
                     dashboard.sections["test-performance"].nodes.body.value = dashboard.global.state.test_performance.body;
+                    if (dashboard.global.state.test_performance.call_stack === true) {
+                        dashboard.sections["test-performance"].nodes.call_stack_true.checked = true;
+                    } else {
+                        dashboard.sections["test-performance"].nodes.call_stack_false.checked = true;
+                    }
                     dashboard.sections["test-performance"].nodes.connect_address.value = dashboard.global.state.test_performance.connect_address;
                     dashboard.sections["test-performance"].nodes.connect_port.value = String(dashboard.global.state.test_performance.connect_port);
                     if (dashboard.global.state.test_performance.encryption === true) {

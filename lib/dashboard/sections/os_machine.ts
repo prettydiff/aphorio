@@ -47,6 +47,7 @@ const ui_os_machine = function ui_os_machine():void {
             dashboard.sections["os-machine"].nodes_os.process.pid.textContent = String(dashboard.global.payload.os.main.process.pid);
             dashboard.sections["os-machine"].nodes_os.process.ppid.textContent = String(dashboard.global.payload.os.main.process.ppid);
             dashboard.sections["os-machine"].nodes_os.process.runtime.textContent = dashboard.global.payload.os.main.process.runtime;
+            dashboard.sections["os-machine"].nodes_os.process.runtime_version.textContent = dashboard.global.payload.os.main.process.runtime_version;
             dashboard.sections["os-machine"].nodes_os.process.uptime.textContent = dashboard.global.payload.os.main.process.uptime.time_elapsed();
             if (dashboard.global.payload.os.main.process.platform === "win32" || dashboard.global.payload.os.main.process.platform === "cygwin") {
                 dashboard.sections["os-machine"].nodes_os.user.gid.parentNode.style.display = "none";
@@ -162,7 +163,8 @@ const ui_os_machine = function ui_os_machine():void {
                         pid: item("process", 10),
                         ppid: item("process", 11),
                         runtime: item("process", 12),
-                        uptime: item("process", 13)
+                        runtime_version: item("process", 13),
+                        uptime: item("process", 14)
                     },
                     update_button: document.getElementById("os-machine").getElementsByClassName("table-stats")[0].getElementsByTagName("button")[0],
                     update_duration: document.getElementById("os-machine").getElementsByClassName("table-stats")[0].getElementsByTagName("time")[1],

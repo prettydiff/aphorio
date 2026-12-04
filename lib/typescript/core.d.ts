@@ -423,6 +423,7 @@ interface core_vars_environment {
     request_http: string;
     request_ws: string;
     runtime: string;
+    runtime_version: string;
     services_app: core_service_internal[];
     start_date: number;
     start_time: bigint;

@@ -3,7 +3,7 @@ import message_inspection from "../services/message_inspection.ts";
 import vars from "../core/vars.ts";
 
 const send = function transmit_send(body:Buffer|socket_data|string, socket:websocket_client, opcode:0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15):void {
-    if (socket === undefined || socket === null) {
+    if (socket === undefined || socket === null || socket.writable === false) {
         return;
     }
     const writeFrame = function transmit_send_writeFrame():void {
@@ -138,14 +138,16 @@ const send = function transmit_send(body:Buffer|socket_data|string, socket:webso
                         }
                         return frame;
                     }());
-                socket.queue.push([frameHeader, frameBody]);
-                if (socket.status === "open") {
-                    if (finish === true) {
-                        if (socket.status === "open") {
-                            writeFrame();
+                if (socket.writable === true) {
+                    socket.queue.push([frameHeader, frameBody]);
+                    if (socket.status === "open") {
+                        if (finish === true) {
+                            if (socket.status === "open") {
+                                writeFrame();
+                            }
+                        } else {
+                            transmit_send_fragmentation(false);
                         }
-                    } else {
-                        transmit_send_fragmentation(false);
                     }
                 }
             };

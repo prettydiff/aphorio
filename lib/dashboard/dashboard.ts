@@ -82,6 +82,7 @@ const dashboard:dashboard = {
                         "platform": "",
                         "ppid": 0,
                         "runtime": "",
+                        "runtime_version": "",
                         "uptime": 0,
                         "versions": {}
                     },
@@ -131,6 +132,7 @@ const dashboard:dashboard = {
             "request_http": "",
             "request_ws": "",
             "runtime": "",
+            "runtime_version": "",
             "server": {},
             "services_app": [],
             "sockets": {
@@ -186,6 +188,7 @@ const dashboard:dashboard = {
             "test_automation":  null,
             "test_performance": {
                 body: "",
+                call_stack: true,
                 connect_address: "",
                 connect_port: 80,
                 encryption: false,
@@ -480,6 +483,7 @@ const dashboard:dashboard = {
                     "platform": null,
                     "ppid": null,
                     "runtime": null,
+                    "runtime_version": null,
                     "uptime": null
                 },
                 "update_button": null,

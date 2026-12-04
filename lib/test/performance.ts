@@ -77,7 +77,7 @@ const test_performance = function test_performance():void {
                 index_trial = index_trial + 1;
                 log.shell([
                     (output.summary === "Test complete.")
-                        ? `${asterisk} ${(word_send === "send only") ? pad((output.send.average / 1e9).commas(), 10, "right") : pad((output.roundtrip.average / 1e9).commas(), 10, "right")} seconds - ${pad(output.quantity_transmit.commas(), 9, "left")} transmissions, ${(Number(process.hrtime.bigint() - time_trial_start) / 1e9).commas()} trial time`
+                        ? `${asterisk} ${(word_send === "send only") ? pad((output.send.average / 1e9).commas(), 10, "right") : pad((output.roundtrip.average / 1e9).commas(), 10, "right")} seconds - ${pad(output.quantity_transmit.commas(), 9, "left")} transmissions, ${Math.round(output.memory.average).bytes_long()} memory consumed, ${(Number(process.hrtime.bigint() - time_trial_start) / 1e9).commas()} trial time`
                         : output.summary
                 ]);
                 html_output.push("<tr>");
@@ -593,6 +593,7 @@ const test_performance = function test_performance():void {
                 os
             ]);
             html_output.push("<ul>")
+            html_output.push(`<li><strong>Runtime</strong> <span>${vars.environment.runtime} ${vars.environment.runtime_version}</span></li>`);
             html_output.push(`<li><strong>OS</strong> <span>${vars.os.main.os.name} ${vars.os.main.os.release}</span></li>`);
             html_output.push(`<li><strong>Memory</strong> <span>${vars.os.main.machine.memory.total.bytes()} at ${vars.os.main.machine.memory.speed}, ${vars.os.main.machine.memory.free.bytes()} free</span></li>`);
             html_output.push(`<li><strong>CPU</strong> <span>${vars.os.main.machine.cpu.name} at ${vars.os.main.machine.cpu.frequency}MHz</span></li>`);

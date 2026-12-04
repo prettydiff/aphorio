@@ -225,6 +225,12 @@ const vars:core_vars = {
             runtime: (process.versions.bun === undefined)
                 ? "node"
                 : "bun",
+            // version of the language runtime
+            runtime_version: process.versions[
+                (process.versions.bun === undefined)
+                    ? "node"
+                    : "bun"
+            ],
             // a list of data service definitions used by this application
             services_app: [],
             // a start date time value for use in the browser
@@ -325,6 +331,7 @@ const vars:core_vars = {
                     platform: "",
                     ppid: 0,
                     runtime: "",
+                    runtime_version: "",
                     uptime: 0,
                     versions: {}
                 },

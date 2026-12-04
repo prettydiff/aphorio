@@ -271,6 +271,7 @@ declare global {
             platform: HTMLElement;
             ppid: HTMLElement;
             runtime: HTMLElement;
+            runtime_version: HTMLElement;
             uptime: HTMLElement;
         };
         update_button: HTMLButtonElement;
@@ -769,6 +770,7 @@ declare global {
         test_automation: services_test_browser;
         test_performance: {
             body: string;
+            call_stack: boolean;
             connect_address: string;
             connect_port: number;
             encryption: boolean;

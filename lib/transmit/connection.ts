@@ -260,6 +260,7 @@ const connection = function transmit_connection(this:core_server_instance, TLS_s
                                             ? vars.environment.request_ws
                                             : null,
                                         runtime: vars.environment.runtime,
+                                        runtime_version: vars.environment.runtime_version,
                                         server: (vars.environment.features["servers-web"] === true)
                                             ? vars.data.server
                                             : null,
