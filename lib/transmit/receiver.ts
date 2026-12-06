@@ -26,13 +26,18 @@ const receiver = function transmit_receiver(this:websocket_client, buf:Buffer):v
     //    +---------------------------------------------------------------+
 
     const socket:websocket_client = this as websocket_client,
+        max_mem:number = node.os.freemem() / 10,
         maximum = function transmit_receiver_maximum(size:number):boolean {
-            const max:number = node.os.freemem() / 10;
-            if (size > max) {
+            if (max_fired === true) {
+                return true;
+            }
+            if (size > max_mem) {
                 send("max size exceeded.", socket, 8);
+                socket.end();
                 setTimeout(function transmit_receiver_frameReader_delay():void {
                     socket.destroy();
                 }, 50);
+                max_fired = true;
                 return true;
             }
             return false;
@@ -84,9 +89,18 @@ const receiver = function transmit_receiver(this:websocket_client, buf:Buffer):v
                 // RFC 6455, 5.3.  Client-to-Server Masking
                 // j                   = i MOD 4
                 // transformed-octet-i = original-octet-i XOR masking-key-octet-j
-                input.forEach(function transmit_receiver_unmask_each(value:number, index:number):void {
-                    input[index] = value ^ key[index % 4];
-                });
+                const len:number = input.length;
+                let index:number = 0;
+                if (len > 0) {
+                    do {
+                        // input[index] = input[index] ^ key[index % 4];
+                        input[index] ^= key[0];
+                        input[index + 1] ^= key[1];
+                        input[index + 2] ^= key[2];
+                        input[index + 3] ^= key[3];
+                        index = index + 4;
+                    } while (index < len);
+                }
             }
             return input;
         },
@@ -111,6 +125,10 @@ const receiver = function transmit_receiver(this:websocket_client, buf:Buffer):v
                         // 1. add the latest data to the existing buffer of socket data
                         socket.buffer.push(buf);
                         socket.size_buffer = socket.size_buffer + buf.byteLength;
+                        if (socket.frame !== null && socket.size_buffer < socket.frame.extended + socket.frame.startByte) {
+                            recursion = false;
+                            return null;
+                        }
 
                         // 2. evaluate the frame header if one is not stored
                         const buffer_payload:Buffer = Buffer.concat(socket.buffer);
@@ -124,11 +142,14 @@ const receiver = function transmit_receiver(this:websocket_client, buf:Buffer):v
                         }
                         return buffer_payload;
                     }
+                    if (socket.buffer.length === 1) {
+                        return socket.buffer[0];
+                    }
                     return Buffer.concat(socket.buffer);
                 }());
 
                 // 3. exit when the current buffer is smaller than the frame size
-                if (socket.size_buffer < socket.frame.extended + socket.frame.startByte) {
+                if (buffer_instance === null || socket.size_buffer < socket.frame.extended + socket.frame.startByte) {
                     recursion = false;
                     return null;
                 }
@@ -146,6 +167,7 @@ const receiver = function transmit_receiver(this:websocket_client, buf:Buffer):v
                     socket.fragments.push(fragment);
                     socket.size_fragments = socket.size_fragments + fragment.byteLength;
                     if (maximum(socket.size_fragments) === true) {
+                        recursion = false;
                         return null;
                     }
                 }
@@ -166,7 +188,9 @@ const receiver = function transmit_receiver(this:websocket_client, buf:Buffer):v
                 // 9. if the the current frame header has the fin bit then build the payload from the "fragments" array and clear that array
                 if (frame.fin === true) {
                     const output:Buffer = (frame.opcode < 8)
-                        ? Buffer.concat(socket.fragments)
+                        ? (socket.fragments.length === 1)
+                            ? socket.fragments[0]
+                            : Buffer.concat(socket.fragments)
                         : fragment;
                     if (frame.opcode < 8) {
                         socket.fragments = [];
@@ -221,7 +245,8 @@ const receiver = function transmit_receiver(this:websocket_client, buf:Buffer):v
                 }
             }
         };
-    let recursion:boolean = false;
+    let recursion:boolean = false,
+        max_fired:boolean = false;
     do {
         evaluation();
     // @ts-expect-error the value is assigned from a child function

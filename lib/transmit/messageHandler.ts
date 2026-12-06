@@ -20,7 +20,11 @@ const message_handler:transmit_socket_messageHandler = {
         send(bufferData, socket, 2);
     },
     test_websocket: function transmit_messageHandler_testWebsocket(socket:websocket_client, bufferData:Buffer):void {
-        send(`Response message.\n\n${bufferData.toString()}`, socket, 1);
+        if (bufferData.byteLength > 1e6) {
+            send(bufferData, socket, 2);
+        } else {
+            send(`Response message.\n\n${bufferData.toString()}`, socket, 1);
+        }
     }
 };
 

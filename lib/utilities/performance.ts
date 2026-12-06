@@ -273,9 +273,7 @@ const performance = function utilities_performance(input:services_test_performan
                 test_http();
             }
         };
-    if (vars.test.test_browser === null) {
-        vars.test.test_browser = input.measure;
-    }
+    vars.test.test_browser = input.measure;
     if (vars.options.mode === "demo") {
         times("Performance testing is not available in demo mode.", 0, true);
     } else if (typeof input.quantity_tests === "number" && typeof input.quantity_transmit === "number" && input.quantity_tests > 0 && input.quantity_transmit > 0) {
