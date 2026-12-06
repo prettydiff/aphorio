@@ -159,29 +159,29 @@ const performance = function utilities_performance(input:services_test_performan
             hash({
                 algorithm: "sha3-512",
                 callback: function services_testPerformance_testWebsocket_hash(output:core_hash_output):void {
-                    let index_receive:number = 0,
-                        flags:store_flag = {
+                    let index_receive:number = 0;
+                    const flags:store_flag = {
                             roundtrip: false,
                             send: false
-                        };
-                    const complete = function services_testPerformance_testWebsocket_complete(measure:"roundtrip"|"send", socket_test:websocket_client):void {
-                        const index_value:number = (measure === "roundtrip")
-                            ? 2
-                            : 1;
-                        test_time[test_time.length - 1][index_value] = process.hrtime.bigint();
-                        flags[measure] = true;
-                        if (input.measure === "send" || (input.measure === "roundtrip" && flags.roundtrip === true && flags.send === true)) {
-                            socket_test.destroy();
-                            const mem:os_node_memoryUsage = process.memoryUsage();
-                            memory[memory.length - 1][1] = mem.external + mem.heapUsed + mem.rss;
-                            index_test = index_test + 1;
-                            if (index_test < input.quantity_tests) {
-                                process.nextTick(test_type);
-                            } else {
-                                times("Test complete.", Buffer.from(input.body).byteLength, false);
+                        },
+                        complete = function services_testPerformance_testWebsocket_complete(measure:"roundtrip"|"send", socket_test:websocket_client):void {
+                            const index_value:number = (measure === "roundtrip")
+                                ? 2
+                                : 1;
+                            test_time[test_time.length - 1][index_value] = process.hrtime.bigint();
+                            flags[measure] = true;
+                            if (input.measure === "send" || (input.measure === "roundtrip" && flags.roundtrip === true && flags.send === true)) {
+                                socket_test.destroy();
+                                const mem:os_node_memoryUsage = process.memoryUsage();
+                                memory[memory.length - 1][1] = mem.external + mem.heapUsed + mem.rss;
+                                index_test = index_test + 1;
+                                if (index_test < input.quantity_tests) {
+                                    process.nextTick(test_type);
+                                } else {
+                                    times("Test complete.", Buffer.from(input.body).byteLength, false);
+                                }
                             }
-                        }
-                    };
+                        };
                     create_socket({
                         callback: function services_testPerformance_testWebsocket_hash_create(socket_test:websocket_client, error:node_error):void {
                             if (socket_test === null || (error !== null && error !== undefined)) {

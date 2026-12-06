@@ -42,6 +42,7 @@ const connection = function transmit_connection(this:core_server_instance, TLS_s
                     }
                 }
             }
+            // eslint-disable-next-line @typescript-eslint/no-this-alias
             const socket:websocket_client = this,
                 address:transmit_addresses_socket = get_address(socket),
                 config_http:config_http = http_parse(server_id, address.local.port, data);
@@ -159,7 +160,6 @@ const connection = function transmit_connection(this:core_server_instance, TLS_s
                                 socket.on("error", terminate);
                             }
                             socket.on("data", function transmit_connection_extend_hash_dataHTTP_data(this:websocket_client, data:Buffer):void {
-                                const socket_client:websocket_client = this;
                                 http_segment({
                                     callback: function transmit_connection_extend_hash_dataHTTP_data_callback(socket_callback:websocket_client, data_complete:Buffer):void {
                                         const config:config_http = http_parse(socket_callback.server_hash, socket_callback.addresses.local.port, data_complete);
@@ -167,7 +167,7 @@ const connection = function transmit_connection(this:core_server_instance, TLS_s
                                     },
                                     data: data,
                                     meta: null,
-                                    socket: socket_client
+                                    socket: this
                                 });
                             });
                             http_segment({
@@ -458,7 +458,8 @@ const connection = function transmit_connection(this:core_server_instance, TLS_s
                                 proxy_test:[boolean, boolean] = null,
                                 index:number = 0,
                                 count:number = 0,
-                                not_matched:boolean = false;
+                                not_matched:boolean = false,
+                                ordered:number = 0;
                             // grade matching rule sets to determine the best rule set to apply
                             if (len === 0) {
                                 return false;
@@ -499,26 +500,26 @@ const connection = function transmit_connection(this:core_server_instance, TLS_s
                             // use sorting to filter the best rule
                             // 1. sort first by most matching rules
                             // 2. preference exact resource matches over wildcard matches
-                            const ordered:number = matches.sort(function transmit_connection_extend_hash_proxyModern_sort(a:[number, number, string, boolean], b:[number, number, string, boolean]):-1|0|1 {
-                                    // greatest matches
-                                    if (a[1] > b[1]) {
-                                        return -1;
-                                    }
-                                    // preference the rule without a wildcard resource match if both rule sets have the a resource rule
-                                    if (a[1] === b[1]) {
-                                        if (a[2] !== "" && b[2] !== "") {
-                                            if ((/\/\*$/).test(a[2]) === false && (/\/\*$/).test(b[2]) === true) {
-                                                return -1;
-                                            }
-                                            if ((/\/\*$/).test(a[2]) === true && (/\/\*$/).test(b[2]) === true && a[2].length > b[2].length) {
-                                                return -1;
-                                            }
-                                            return 1;
+                            ordered = matches.sort(function transmit_connection_extend_hash_proxyModern_sort(a:[number, number, string, boolean], b:[number, number, string, boolean]):-1|0|1 {
+                                // greatest matches
+                                if (a[1] > b[1]) {
+                                    return -1;
+                                }
+                                // preference the rule without a wildcard resource match if both rule sets have the a resource rule
+                                if (a[1] === b[1]) {
+                                    if (a[2] !== "" && b[2] !== "") {
+                                        if ((/\/\*$/).test(a[2]) === false && (/\/\*$/).test(b[2]) === true) {
+                                            return -1;
                                         }
-                                        return 0;
+                                        if ((/\/\*$/).test(a[2]) === true && (/\/\*$/).test(b[2]) === true && a[2].length > b[2].length) {
+                                            return -1;
+                                        }
+                                        return 1;
                                     }
-                                    return 1;
-                                })[0][0];
+                                    return 0;
+                                }
+                                return 1;
+                            })[0][0];
                             if (matches[0][1] > 0) {
                                 const outgoing:supplemental_server_proxy_identity = server.proxy[ordered].outgoing;
                                 domain = (typeof outgoing.domain === "string" && outgoing.domain !== "")

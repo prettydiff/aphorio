@@ -19,20 +19,18 @@ const http_client = function http_client(config:transmit_http_client):websocket_
                 timeout: config.timeout,
             }) as websocket_client;
     socket.on("error", function http_client_error(this:websocket_client, error:node_error):void {
-        const socket:websocket_client = this;
-        socket.destroy();
-        config.callback_error(socket, error);
+        this.destroy();
+        config.callback_error(this, error);
     });
-    socket.on("ready", function http_client_ready(this:websocket_client):void {
-        const socket:websocket_client = this,
-            meta:config_http_request_output = {
-                chunked: true,
-                chunks: 0,
-                encrypted_self: config.encryption,
-                encrypted_proxy: null,
-                response_body_raw: null,
-                response_headers: null
-            };
+    socket.on("ready", function http_client_ready():void {
+        const meta:config_http_request_output = {
+            chunked: true,
+            chunks: 0,
+            encrypted_self: config.encryption,
+            encrypted_proxy: null,
+            response_body_raw: null,
+            response_headers: null
+        };
         socket.on("data", function http_client_data(this:websocket_client, data:Buffer):void {
             http_segment({
                 callback: config.callback_response,
@@ -42,8 +40,7 @@ const http_client = function http_client(config:transmit_http_client):websocket_
             });
         });
         if (config.timeout > 0) {
-            socket.on("timeout", function http_client_ready_timeout(this:websocket_client):void {
-                const socket:websocket_client = this;
+            socket.on("timeout", function http_client_ready_timeout():void {
                 socket.destroy();
             });
         }

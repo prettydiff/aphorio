@@ -746,8 +746,9 @@ const test_browser = function testBrowser(socketData:socket_data):void {
                 suite_name: remote.suite_name,
                 test: null
             };
+            // eslint-disable-next-line no-console
             console.log(`On browser sending index ${index} of suite "${remote.suite_name}"`);
-            // dashboard.message.send({data: test, service: "services_test_browser"});
+            dashboard.message.send({data: test, service: "services_test_browser"});
             return test;
         },
 
@@ -765,6 +766,7 @@ const test_browser = function testBrowser(socketData:socket_data):void {
     };
     if (dashboard.global.payload.mode === "test-dashboard") {
         const data:services_test_browser = socketData.data as services_test_browser;
+        // eslint-disable-next-line no-console
         console.log(`On browser receive index ${data.index} of suite "${data.suite_name}"`);
         remote.magicString = data.magicString;
         remote.store = data.store;

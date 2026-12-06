@@ -39,13 +39,15 @@
         "url": "git+https://github.com/prettydiff/aphorio.git"
     },
     "scripts": {
-        "server-bun":          "bun ./lib/index.ts",
-        "server-node":         "node ./lib/index.ts",
-        "test-dashboard-bun":  "bun ./lib/index.ts mode:test-dashboard",
-        "test-dashboard-node": "node ./lib/index.ts mode:test-dashboard",
-        "test-proxy-bun":      "bun ./lib/index.ts mode:test-proxy",
-        "test-proxy-node":     "node ./lib/index.ts mode:test-proxy",
-        "tsc":                 "node ./node_modules/typescript/bin/tsc --pretty"
+        "server-bun":            "bun ./lib/index.ts",
+        "server-node":           "node ./lib/index.ts",
+        "test-dashboard-bun":    "bun ./lib/index.ts mode:test-dashboard",
+        "test-dashboard-node":   "node ./lib/index.ts mode:test-dashboard",
+        "test-performance-bun":  "bun ./lib/index.ts mode:test-performance",
+        "test-performance-node": "node ./lib/index.ts mode:test-performance",
+        "test-proxy-bun":        "bun ./lib/index.ts mode:test-proxy",
+        "test-proxy-node":       "node ./lib/index.ts mode:test-proxy",
+        "tsc":                   "node ./node_modules/typescript/bin/tsc --pretty"
     },
     "types": "/lib/typescript",
     "type": "module",

@@ -105,6 +105,7 @@ const create_proxy = function transmit_createProxy(config:config_proxy_create):v
                     };
                     proxy.pipe(config.socket);
                     config.socket.on("data", function transmit_createProxy_callback_data(this:websocket_client, data:Buffer):void {
+                        // eslint-disable-next-line @typescript-eslint/no-this-alias
                         const socket:websocket_client = this,
                             config_http:config_http = http_parse(socket.server_hash, socket.addresses.local.port, data);
                         payload(socket, config_http);

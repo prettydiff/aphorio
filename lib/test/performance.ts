@@ -33,7 +33,7 @@ const test_performance = function test_performance():void {
         const heading = function test_performance_heading(message:string):string {
                 return vars.text.underline + message + vars.text.none;
             },
-            html_output:String[] = [],
+            html_output:string[] = [],
             message = function test_performance_message(trial:number, html:boolean):string {
                 const word_send:string = (trials[trial][0][0].measure === "send")
                         ? "send only"
@@ -57,7 +57,7 @@ const test_performance = function test_performance():void {
                 }
                 return value;
             },
-            callback = function test_performance_callback(output:services_test_performance_output) {
+            callback = function test_performance_callback(output:services_test_performance_output):void {
                 const word_send:string = (output.send.trials.length > 0 && output.roundtrip.trials.length < 1)
                         ? "send only"
                         : "roundtrip",
@@ -592,7 +592,7 @@ const test_performance = function test_performance():void {
                 memory,
                 os
             ]);
-            html_output.push("<ul>")
+            html_output.push("<ul>");
             html_output.push(`<li><strong>Runtime</strong> <span>${vars.environment.runtime} ${vars.environment.runtime_version}</span></li>`);
             html_output.push(`<li><strong>OS</strong> <span>${vars.os.main.os.name} ${vars.os.main.os.release}</span></li>`);
             html_output.push(`<li><strong>Memory</strong> <span>${vars.os.main.machine.memory.total.bytes()} at ${vars.os.main.machine.memory.speed}, ${vars.os.main.machine.memory.free.bytes()} free</span></li>`);

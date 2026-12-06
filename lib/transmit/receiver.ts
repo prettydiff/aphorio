@@ -55,18 +55,18 @@ const receiver = function transmit_receiver(this:websocket_client, buf:Buffer):v
                     ? 2 + keyOffset
                     : (len === 126)
                         ? 4 + keyOffset
-                        : 10 + keyOffset;
+                        : 10 + keyOffset,
+                lengthExtended:number = (len < 126)
+                    ? len
+                    : (len === 126)
+                        ? input.subarray(2, 4).readUInt16BE(0)
+                        : input.subarray(4, 10).readUIntBE(0, 6);
             if (maximum(input.byteLength) === true) {
                 return null;
             }
             if (len === 0) {
                 return transmit_receiver_frameReader(input.subarray(startByte));
             }
-            const lengthExtended:number = (len < 126)
-                ? len
-                : (len === 126)
-                    ? input.subarray(2, 4).readUInt16BE(0)
-                    : input.subarray(4, 10).readUIntBE(0, 6);
             return {
                 extended: lengthExtended,
                 fin: (input[0] > 127),
@@ -94,10 +94,10 @@ const receiver = function transmit_receiver(this:websocket_client, buf:Buffer):v
                 if (len > 0) {
                     do {
                         // input[index] = input[index] ^ key[index % 4];
-                        input[index] ^= key[0];
-                        input[index + 1] ^= key[1];
-                        input[index + 2] ^= key[2];
-                        input[index + 3] ^= key[3];
+                        input[index] = input[index] ^ key[0];
+                        input[index + 1] = input[index + 1] ^ key[1];
+                        input[index + 2] = input[index + 2] ^ key[2];
+                        input[index + 3] = input[index + 3] ^ key[3];
                         index = index + 4;
                     } while (index < len);
                 }

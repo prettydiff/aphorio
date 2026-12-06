@@ -70,7 +70,7 @@ const index_proxy = function test_indexProxy(generate_servers:boolean):void {
                                     resource: "/path/"
                                 },
                                 outgoing: {
-                                    resource: `/folder/`
+                                    resource: "/folder/"
                                 }
                             },
                             {
