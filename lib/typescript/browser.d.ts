@@ -632,8 +632,6 @@ declare global {
         nodes: {
             body: HTMLTextAreaElement;
             button_execute: HTMLButtonElement;
-            call_stack_false: HTMLInputElement;
-            call_stack_true: HTMLInputElement;
             connect_address: HTMLInputElement;
             connect_port: HTMLInputElement;
             encrypt_false: HTMLInputElement;
@@ -770,7 +768,6 @@ declare global {
         test_automation: services_test_browser;
         test_performance: {
             body: string;
-            call_stack: boolean;
             connect_address: string;
             connect_port: number;
             encryption: boolean;

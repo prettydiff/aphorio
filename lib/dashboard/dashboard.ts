@@ -188,7 +188,6 @@ const dashboard:dashboard = {
             "test_automation":  null,
             "test_performance": {
                 body: "",
-                call_stack: true,
                 connect_address: "",
                 connect_port: 80,
                 encryption: false,
@@ -739,8 +738,6 @@ const dashboard:dashboard = {
             nodes: {
                 body: null,
                 button_execute: null,
-                call_stack_false: null,
-                call_stack_true: null,
                 connect_address: null,
                 connect_port: null,
                 encrypt_false: null,

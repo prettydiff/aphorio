@@ -348,7 +348,6 @@ const ui_utility = function ui_utility():void {
                     if (dashboard.global.state.test_performance === undefined || dashboard.global.state.test_performance === null) {
                         dashboard.global.state.test_performance = {
                             body: "",
-                            call_stack: true,
                             connect_address: "",
                             connect_port: 80,
                             encryption: false,
@@ -360,7 +359,6 @@ const ui_utility = function ui_utility():void {
                         };
                     } else {
                         dashboard.global.state.test_performance.body = dashboard.sections["test-performance"].nodes.body.value;
-                        dashboard.global.state.test_performance.call_stack = dashboard.sections["test-performance"].nodes.call_stack_true.checked;
                         dashboard.global.state.test_performance.connect_address = dashboard.sections["test-performance"].nodes.connect_address.value;
                         dashboard.global.state.test_performance.connect_port = Number(dashboard.sections["test-performance"].nodes.connect_port.value);
                         dashboard.global.state.test_performance.encryption = dashboard.sections["test-performance"].nodes.encrypt_true.checked;

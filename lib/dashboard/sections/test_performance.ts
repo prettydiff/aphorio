@@ -15,7 +15,6 @@ const ui_test_performance = function ui_test_performance():void {
                     },
                     service:services_test_performance_input = {
                         body: dashboard.sections["test-performance"].nodes.body.value,
-                        call_stack: (dashboard.sections["test-performance"].nodes.call_stack_true.checked === true),
                         encryption: (dashboard.sections["test-performance"].nodes.encrypt_true.checked === true),
                         frame_body_size: Number(dashboard.sections["test-performance"].nodes.frame_body_size.value),
                         location: dashboard.sections["test-performance"].nodes.connect_address.value,
@@ -59,8 +58,6 @@ const ui_test_performance = function ui_test_performance():void {
                 dashboard.sections["test-performance"].nodes.button_execute.onclick = dashboard.sections["test-performance"].events.submit;
                 if (dashboard.global.state.test_performance !== undefined) {
                     dashboard.sections["test-performance"].nodes.body.onblur = dashboard.utility.setState;
-                    dashboard.sections["test-performance"].nodes.call_stack_false.onblur = dashboard.utility.setState;
-                    dashboard.sections["test-performance"].nodes.call_stack_true.onblur = dashboard.utility.setState;
                     dashboard.sections["test-performance"].nodes.connect_address.onblur = dashboard.utility.setState;
                     dashboard.sections["test-performance"].nodes.connect_port.onblur = dashboard.utility.setState;
                     dashboard.sections["test-performance"].nodes.encrypt_false.onclick = dashboard.utility.setState;
@@ -73,11 +70,6 @@ const ui_test_performance = function ui_test_performance():void {
                     dashboard.sections["test-performance"].nodes.type_http.onclick = dashboard.sections["test-performance"].events.type;
                     dashboard.sections["test-performance"].nodes.type_websocket.onclick = dashboard.sections["test-performance"].events.type;
                     dashboard.sections["test-performance"].nodes.body.value = dashboard.global.state.test_performance.body;
-                    if (dashboard.global.state.test_performance.call_stack === true) {
-                        dashboard.sections["test-performance"].nodes.call_stack_true.checked = true;
-                    } else {
-                        dashboard.sections["test-performance"].nodes.call_stack_false.checked = true;
-                    }
                     dashboard.sections["test-performance"].nodes.connect_address.value = dashboard.global.state.test_performance.connect_address;
                     dashboard.sections["test-performance"].nodes.connect_port.value = String(dashboard.global.state.test_performance.connect_port);
                     if (dashboard.global.state.test_performance.encryption === true) {
@@ -110,17 +102,15 @@ const ui_test_performance = function ui_test_performance():void {
         nodes: {
             body: document.getElementById("test-performance").getElementsByClassName("form")[0].getElementsByTagName("textarea")[0] as HTMLTextAreaElement,
             button_execute: document.getElementById("test-performance").getElementsByClassName("form")[0].getElementsByTagName("button")[0],
-            call_stack_false: document.getElementById("test-performance").getElementsByClassName("form")[0].getElementsByTagName("input")[7],
-            call_stack_true: document.getElementById("test-performance").getElementsByClassName("form")[0].getElementsByTagName("input")[6],
-            connect_address: document.getElementById("test-performance").getElementsByClassName("form")[0].getElementsByTagName("input")[9],
-            connect_port: document.getElementById("test-performance").getElementsByClassName("form")[0].getElementsByTagName("input")[10],
+            connect_address: document.getElementById("test-performance").getElementsByClassName("form")[0].getElementsByTagName("input")[7],
+            connect_port: document.getElementById("test-performance").getElementsByClassName("form")[0].getElementsByTagName("input")[8],
             encrypt_false: document.getElementById("test-performance").getElementsByClassName("form")[0].getElementsByTagName("input")[3],
             encrypt_true: document.getElementById("test-performance").getElementsByClassName("form")[0].getElementsByTagName("input")[2],
-            frame_body_size: document.getElementById("test-performance").getElementsByClassName("form")[0].getElementsByTagName("input")[8],
+            frame_body_size: document.getElementById("test-performance").getElementsByClassName("form")[0].getElementsByTagName("input")[6],
             measure_roundtrip: document.getElementById("test-performance").getElementsByClassName("form")[0].getElementsByTagName("input")[5],
             measure_send: document.getElementById("test-performance").getElementsByClassName("form")[0].getElementsByTagName("input")[4],
-            quantity_tests: document.getElementById("test-performance").getElementsByClassName("form")[0].getElementsByTagName("input")[12],
-            quantity_transmit: document.getElementById("test-performance").getElementsByClassName("form")[0].getElementsByTagName("input")[11],
+            quantity_tests: document.getElementById("test-performance").getElementsByClassName("form")[0].getElementsByTagName("input")[10],
+            quantity_transmit: document.getElementById("test-performance").getElementsByClassName("form")[0].getElementsByTagName("input")[9],
             status: document.getElementById("test-performance").getElementsByClassName("form")[0].getElementsByTagName("strong")[0],
             type_http: document.getElementById("test-performance").getElementsByClassName("form")[0].getElementsByTagName("input")[0],
             type_websocket: document.getElementById("test-performance").getElementsByClassName("form")[0].getElementsByTagName("input")[1]

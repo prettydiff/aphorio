@@ -44,10 +44,13 @@ const performance = function utilities_performance(input:services_test_performan
         // 1 - test send complete
         // 2 - test round trip complete
         test_time:[bigint, bigint, bigint][] = [],
+        test_delay:number = (input.quantity_transmit > 1e6)
+            ? 5000
+            : 2000,
         memory:[number, number][] = [],
-        times = function services_testPerformance_times(summary:string, message_size:number, error:boolean):void {
+        times = function utilities_testPerformance_times(summary:string, message_size:number, error:boolean):void {
             if (error === false) {
-                const setTimes = function services_testPerformance_times_setTimes(type:"memory"|"roundtrip"|"send"):void {
+                const setTimes = function utilities_testPerformance_times_setTimes(type:"memory"|"roundtrip"|"send"):void {
                     const value_index:1|2 = (type === "roundtrip")
                             ? 2
                             : 1;
@@ -97,9 +100,9 @@ const performance = function utilities_performance(input:services_test_performan
             output.summary = summary;
             callback(output);
         },
-        test_http = function services_testPerformance_testHTTP():void {
+        test_http = function utilities_testPerformance_testHTTP():void {
             const timeout:number = Math.max(2000, Math.floor(input.body.length / 1000)),
-                message:Buffer = (function services_testPerformance_testHTTP_message():Buffer {
+                message:Buffer = (function utilities_testPerformance_testHTTP_message():Buffer {
                     const host:string = (node.net.isIPv6(input.location) === true)
                         ? `[${input.location}]:${input.port}`
                         : `${input.location}:${input.port}`;
@@ -124,11 +127,11 @@ const performance = function utilities_performance(input:services_test_performan
                     ].join("\r\n") + input.body);
                 }());
             http_client({
-                callback_error: function services_testPerformance_testHTTP_error(socket:websocket_client, error:node_error):void {
+                callback_error: function utilities_testPerformance_testHTTP_error(socket:websocket_client, error:node_error):void {
                     socket.destroy();
                     times(error.message, message.byteLength, true);
                 },
-                callback_response: function services_testPerformance_testHTTP_data(socket:websocket_client, response:Buffer):void {
+                callback_response: function utilities_testPerformance_testHTTP_data(socket:websocket_client, response:Buffer):void {
                     index_http = index_http + 1;
                     if (index_http < input.quantity_transmit) {
                         socket.write(message);
@@ -140,7 +143,7 @@ const performance = function utilities_performance(input:services_test_performan
                         index_http = 0;
                         index_test = index_test + 1;
                         if (index_test < input.quantity_tests) {
-                            process.nextTick(test_type);
+                            setTimeout(test_type, test_delay);
                         } else {
                             output.message_size = response.byteLength + 4;
                             times("Test complete.", message.byteLength, false);
@@ -155,16 +158,16 @@ const performance = function utilities_performance(input:services_test_performan
                 type: "test-performance"
             });
         },
-        test_websocket = function services_testPerformance_testWebSocket():void {
+        test_websocket = function utilities_testPerformance_testWebSocket():void {
             hash({
                 algorithm: "sha3-512",
-                callback: function services_testPerformance_testWebsocket_hash(output:core_hash_output):void {
+                callback: function utilities_testPerformance_testWebsocket_hash(output:core_hash_output):void {
                     let index_receive:number = 0;
                     const flags:store_flag = {
                             roundtrip: false,
                             send: false
                         },
-                        complete = function services_testPerformance_testWebsocket_complete(measure:"roundtrip"|"send", socket_test:websocket_client):void {
+                        complete = function utilities_testPerformance_testWebsocket_complete(measure:"roundtrip"|"send", socket_test:websocket_client):void {
                             const index_value:number = (measure === "roundtrip")
                                 ? 2
                                 : 1;
@@ -176,14 +179,14 @@ const performance = function utilities_performance(input:services_test_performan
                                 memory[memory.length - 1][1] = mem.external + mem.heapUsed + mem.rss;
                                 index_test = index_test + 1;
                                 if (index_test < input.quantity_tests) {
-                                    process.nextTick(test_type);
+                                    setTimeout(test_type, test_delay);
                                 } else {
                                     times("Test complete.", Buffer.from(input.body).byteLength, false);
                                 }
                             }
                         };
                     create_socket({
-                        callback: function services_testPerformance_testWebsocket_hash_create(socket_test:websocket_client, error:node_error):void {
+                        callback: function utilities_testPerformance_testWebsocket_hash_create(socket_test:websocket_client, error:node_error):void {
                             if (socket_test === null || (error !== null && error !== undefined)) {
                                 const message:string = JSON.stringify(error);
                                 if (message === "{}") {
@@ -192,53 +195,37 @@ const performance = function utilities_performance(input:services_test_performan
                                     times(message, Buffer.from(input.body).byteLength, true);
                                 }
                             } else {
-                                const batch:number = 1000,
-                                    send_batch = function services_testPerformance_testWebsocket_hash_create_sendBatch():void {
-                                        if (index > 0) {
-                                            const send_delay = function services_testPerformance_testWebSocket_hash_create_sendBatch_sendDelay():void {
-                                                    count_send = count_send + 1;
-                                                    send(input.body, socket_test, 1);
-                                                },
-                                                condition = function services_testPerformance_testWebSocket_hash_create_sendBatch_condition():boolean {
-                                                    if (input.call_stack === true) {
-                                                        if (index > 0 && index < batch) {
-                                                            return true;
-                                                        }
-                                                        if (index % batch > 0) {
-                                                            return true;
-                                                        }
-                                                    }
-                                                    if (input.call_stack === false && index > 0) {
-                                                        return true;
-                                                    }
-                                                    return false;
-                                                };
-                                            do {
-                                                index = index - 1;
-                                                if (input.call_stack === true) {
-                                                    process.nextTick(send_delay);
-                                                } else {
-                                                    send_delay();
-                                                }
-                                            } while (condition());
-                                        }
+                                const batch:boolean = (vars.environment.runtime === "bun" || input.quantity_transmit > 5e6),
+                                    send_batch = function utilities_testPerformance_testWebsocket_hash_create_sendBatch():void {
+                                        const send_delay = function utilities_testPerformance_testWebSocket_hash_create_sendBatch_sendDelay():void {
+                                            count_send = count_send + 1;
+                                            send(input.body, socket_test, 1);
+                                        };
+                                        process.nextTick(send_delay);
                                     };
                                 let index:number = input.quantity_transmit,
                                     count_send:number = 0;
                                 socket_test.segmentation = input.frame_body_size;
                                 socket_test.proxy = null;
-                                socket_test.queue_callback = function services_testPerformance_testWebSocket_hash_create_queueCallback():void {
-                                    if (count_send === input.quantity_transmit) {
+                                socket_test.queue_callback = function utilities_testPerformance_testWebSocket_hash_create_queueCallback():void {
+                                    if ((batch === false && index === 0) || (batch === true && count_send === input.quantity_transmit)) {
                                         complete("send", socket_test);
-                                    } else if (input.call_stack === true) {
+                                    } else if (batch === true) {
                                         send_batch();
                                     }
                                 };
-                                send_batch();
+                                if (batch === true) {
+                                    send_batch();
+                                } else {
+                                    do {
+                                        index = index - 1;
+                                        send(input.body, socket_test, 1);
+                                    } while (index > 0);
+                                }
                             }
                         },
                         handler: (input.measure === "roundtrip")
-                            ? function services_testPerformance_testWebsocket_hash_handler(socket_test:websocket_client):void {
+                            ? function utilities_testPerformance_testWebsocket_hash_handler(socket_test:websocket_client):void {
                                 index_receive = index_receive + 1;
                                 if (index_receive === input.quantity_transmit) {
                                     complete("roundtrip", socket_test);
@@ -263,7 +250,7 @@ const performance = function utilities_performance(input:services_test_performan
                 source: String(Math.random() + Date.now())
             });
         },
-        test_type = function services_testPerformance_testType():void {
+        test_type = function utilities_testPerformance_testType():void {
             const mem:os_node_memoryUsage = process.memoryUsage();
             memory.push([mem.external + mem.heapUsed + mem.rss, 0]);
             test_time.push([process.hrtime.bigint(), 0n, 0n]);

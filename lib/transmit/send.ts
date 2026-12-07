@@ -28,7 +28,11 @@ const send = function transmit_send(body:Buffer|socket_data|string, socket:webso
                 socket.status = "pending";
             }
             if (socket.write(Buffer.concat(socket.queue[socket.queue_index])) === true) {
-                writeCallback();
+                if (socket.queue_index % 100 === 0) {
+                    process.nextTick(writeCallback);
+                } else {
+                    writeCallback()
+                }
             } else {
                 socket.once("drain", writeCallback);
             }
