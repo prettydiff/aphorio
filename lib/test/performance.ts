@@ -111,11 +111,11 @@ const test_performance = function test_performance():void {
                         const output:string[] = [
                             "",
                             "All tasks complete!",
-                            `Total execution time in seconds: ${(Number(process.hrtime.bigint() - time_start) / 1e9).commas()}`,
+                            `Total execution time: ${(Number(process.hrtime.bigint() - time_start) / 1e9).time_elapsed()}`,
                             ""
                         ];
                         if (process.argv.includes("html") === true) {
-                            html_output[5] = html_output[5].replace("<span>", `<span>${(Number(process.hrtime.bigint() - time_start) / 1e9).commas()}`);
+                            html_output[5] = html_output[5].replace("<span>", `<span>${(Number(process.hrtime.bigint() - time_start) / 1e9).time_elapsed()}`);
                             output.push(html_output.join("\n"))
                         }
                         log.shell(output);
@@ -508,6 +508,17 @@ const test_performance = function test_performance():void {
                         quantity_tests: 10,
                         quantity_transmit: 10000,
                         type: "websocket"
+                    }, 1024 * 1024],
+                    [{
+                        body: "",
+                        encryption: false,
+                        frame_body_size: 1e6,
+                        location: "127.0.0.1",
+                        measure: "send",
+                        port: vars.test.servers[0].port_open,
+                        quantity_tests: 10,
+                        quantity_transmit: 100000,
+                        type: "websocket"
                     }, 1024 * 1024]
                 ],
                 // http - 4
@@ -546,7 +557,7 @@ const test_performance = function test_performance():void {
                         type: "http"
                     }, 4]
                 ],
-                // http - 1024
+                // http - 14024
                 [
                     [{
                         body: "",
@@ -569,7 +580,7 @@ const test_performance = function test_performance():void {
                         quantity_tests: 10,
                         quantity_transmit: 2500,
                         type: "http"
-                    }, 1024],
+                    }, 14024],
                     [{
                         body: "",
                         encryption: false,
@@ -580,7 +591,7 @@ const test_performance = function test_performance():void {
                         quantity_tests: 10,
                         quantity_transmit: 10000,
                         type: "http"
-                    }, 1024]
+                    }, 14024]
                 ],
                 // http - 1024*1024
                 [
@@ -640,7 +651,7 @@ const test_performance = function test_performance():void {
             html_output.push(`<li><strong>OS</strong> <span>${vars.os.main.os.name} ${vars.os.main.os.release}</span></li>`);
             html_output.push(`<li><strong>Memory</strong> <span>${vars.os.main.machine.memory.total.bytes()} at ${vars.os.main.machine.memory.speed}, ${vars.os.main.machine.memory.free.bytes()} free</span></li>`);
             html_output.push(`<li><strong>CPU</strong> <span>${vars.os.main.machine.cpu.name} at ${vars.os.main.machine.cpu.frequency}MHz</span></li>`);
-            html_output.push("<li><strong>Time</strong> <span> seconds</span></li>");
+            html_output.push("<li><strong>Time</strong> <span></span></li>");
             html_output.push("</ul>");
             html_output.push(message(0, true));
             log.shell([
