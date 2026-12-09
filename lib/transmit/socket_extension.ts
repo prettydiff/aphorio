@@ -257,6 +257,7 @@ const socket_extension = function transmit_socketExtension(config:config_websock
                 config.socket.pong = {};                  // stores termination times and callbacks for pong handling
                 config.socket.queue = [];                 // stores messages for transmit, because websocket protocol cannot intermix messages
                 config.socket.queue_index = 0;            // indicates current position in message queue
+                config.socket.queue_size = 0;             // stores a running byteLength of data in memory pending write to the network buffer
                 config.socket.size_buffer = 0;            // stores a running size of incoming data from the network
                 config.socket.size_fragments = 0;         // stores a running joined fragment size so that it does not require computation
             }

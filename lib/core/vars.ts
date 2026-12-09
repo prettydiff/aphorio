@@ -252,7 +252,10 @@ const vars:core_vars = {
                 : [],
             // the amount of time required to covert local time to UTC time
             timeZone_offset: 0,
-            version: "0.0.0"
+            // this application's version number
+            version: "0.0.0",
+            // stores a value of free memory / 10 for maximum streaming threshold
+            writable: 0
         },
         // a list of unique identifiers that are intended to be saved as state data
         id: {

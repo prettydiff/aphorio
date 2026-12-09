@@ -430,6 +430,7 @@ interface core_vars_environment {
     terminal: string[];
     timeZone_offset: number;
     version: string;
+    writable: number;
 }
 
 interface core_vars_id {

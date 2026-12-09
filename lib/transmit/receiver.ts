@@ -26,12 +26,11 @@ const receiver = function transmit_receiver(this:websocket_client, buf:Buffer):v
     //    +---------------------------------------------------------------+
 
     const socket:websocket_client = this as websocket_client,
-        max_mem:number = node.os.freemem() / 10,
         maximum = function transmit_receiver_maximum(size:number):boolean {
             if (max_fired === true) {
                 return true;
             }
-            if (size > max_mem) {
+            if (size > vars.environment.writable) {
                 send("max size exceeded.", socket, 8);
                 socket.end();
                 setTimeout(function transmit_receiver_frameReader_delay():void {

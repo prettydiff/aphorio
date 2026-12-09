@@ -85,7 +85,8 @@ interface websocket_client extends node_tls_TLSSocket {
     proxy: websocket_client;
     queue: [Buffer, Buffer][];
     queue_callback?: () => void;
-    queue_index:number;
+    queue_index: number;
+    queue_size: number;
     role: "client"|"server";
     secure: boolean;
     segmentation: number;

@@ -8,8 +8,13 @@ const send = function transmit_send(body:Buffer|socket_data|string, socket:webso
     }
     const writeFrame = function transmit_send_writeFrame():void {
             const writeCallback = function transmit_send_writeFrame_writeCallback():void {
+                socket.queue_size = socket.queue_size - (socket.queue[socket.queue_index][0].byteLength + socket.queue[socket.queue_index][1].byteLength);
                 socket.queue[socket.queue_index] = null;
                 socket.queue_index = socket.queue_index + 1;
+                if (socket.queue_index > 10000) {
+                    socket.queue.splice(0, socket.queue_index);
+                    socket.queue_index = 0;
+                }
                 if (socket.queue.length > socket.queue_index) {
                     transmit_send_writeFrame();
                 } else {
@@ -21,6 +26,12 @@ const send = function transmit_send(body:Buffer|socket_data|string, socket:webso
                     }
                 }
             };
+            
+            // prevent large jobs from crashing the application
+            if (socket.queue_size > vars.environment.writable || dataPackage.byteLength > vars.environment.writable) {
+                socket.destroy();
+                return;
+            }
             if (socket.writable === false) {
                 return;
             }
@@ -47,13 +58,16 @@ const send = function transmit_send(body:Buffer|socket_data|string, socket:webso
     let dataPackage:Buffer = (isBuffer === true)
         ? body as Buffer
         : Buffer.from(stringBody);
+    if (typeof socket.segmentation !== "number") {
+        socket.segmentation = 16382;
+    }
     if (vars.options.mode === "server" && (opcode !== 3 || (opcode === 3 && socketData.service !== "services_message_inspection"))) {
         message_inspection.send({
             count: 0,
             direction: "out",
             maximum_size: 0,
-            message: (typeof body === "string")
-                ? body
+            message: (opcode === 1)
+                ? body as string
                 : (Buffer.isBuffer(body) === true)
                     ? body.toString()
                     : JSON.stringify(body),
@@ -92,78 +106,63 @@ const send = function transmit_send(body:Buffer|socket_data|string, socket:webso
     if (opcode === 1 || opcode === 2 || opcode === 3 || opcode === 4 || opcode === 5 || opcode === 6 || opcode === 7) {
         const op:1|2 = (isBuffer === true)
                 ? 2
-                : 1,
-            fragmentation = function transmit_send_fragmentation(first:boolean):void {
-                let finish:boolean = false;
-                const frameBody:Buffer = (function transmit_send_fragmentation_frameBody():Buffer {
-                        if (socket.segmentation < 1 || dataPackage.byteLength < socket.segmentation + 1) {
-                            finish = true;
-                            return dataPackage;
-                        }
-                        const fragment:Buffer = dataPackage.subarray(0, socket.segmentation);
-                        dataPackage = dataPackage.subarray(socket.segmentation);
-                        if (fragment.byteLength < socket.segmentation) {
-                            finish = true;
-                        }
-                        return fragment;
-                    }()),
-                    size:number = frameBody.byteLength,
-                    frameHeader:Buffer = (function transmit_send_fragmentation_frameHeader():Buffer {
-                        // frame 0 is:
-                        // * 128 bits for fin, 0 for unfinished plus opcode
-                        // * opcode 0 - continuation of fragments
-                        // * opcode 1 - text (total payload must be UTF8 and probably not contain hidden control characters)
-                        // * opcode 2 - supposed to be binary, really anything that isn't 100& UTF8 text
-                        // ** for fragmented data only first data frame gets a data opcode, others receive 0 (continuity)
-                        const frame:Buffer = (size < 126)
-                            ? Buffer.alloc(2)
-                            : (size < 65536)
-                                ? Buffer.alloc(4)
-                                : Buffer.alloc(10);
-                        frame[0] = (finish === true)
-                            ? (first === true)
-                                ? 128 + op
-                                : 128
-                            : (first === true)
-                                ? op
-                                : 0;
-                        // frame 1 is length flag
-                        frame[1] = (size < 126)
-                            ? size
-                            : (size < 65536)
-                                ? 126
-                                : 127;
-                        if (size > 125) {
-                            if (size < 65536) {
-                                frame.writeUInt16BE(size, 2);
-                            } else {
-                                frame.writeUIntBE(size, 4, 6);
-                            }
-                        }
-                        return frame;
-                    }());
-                if (socket.writable === true) {
-                    socket.queue.push([frameHeader, frameBody]);
-                    if (socket.status === "open") {
-                        if (finish === true) {
-                            if (socket.status === "open") {
-                                writeFrame();
-                            }
-                        } else {
-                            transmit_send_fragmentation(false);
-                        }
-                    }
+                : 1;
+        let first:boolean = true,
+            finish:boolean = false,
+            frameBody:Buffer = null,
+            frameHeader:Buffer = null,
+            size:number = 0;
+        do {
+            if (socket.segmentation < 1 || dataPackage.byteLength < socket.segmentation + 1) {
+                finish = true;
+                frameBody = dataPackage;
+            } else {
+                frameBody = dataPackage.subarray(0, socket.segmentation);
+                dataPackage = dataPackage.subarray(socket.segmentation);
+            }
+            size = frameBody.byteLength;
+            frameHeader = (size < 126)
+                ? Buffer.alloc(2)
+                : (size < 65536)
+                    ? Buffer.alloc(4)
+                    : Buffer.alloc(10);
+            frameHeader[0] = (finish === true ? 128 : 0) + (first === true ? op : 0);
+            frameHeader[1] = (size < 126)
+                ? size
+                : (size < 65536)
+                    ? 126
+                    : 127;
+            if (size > 125) {
+                if (size < 65536) {
+                    frameHeader.writeUInt16BE(size, 2);
+                } else {
+                    frameHeader.writeUIntBE(size, 4, 6);
                 }
-            };
-        fragmentation(true);
+            }
+            first = false;
+            socket.queue_size = socket.queue_size + frameHeader.byteLength + frameBody.byteLength;
+            socket.queue.push([frameHeader, frameBody]);
+        } while (finish === false);
+        if (socket.status === "open") {
+            writeFrame();
+        }
     } else if (opcode === 8 || opcode === 9 || opcode === 10 || opcode === 11 || opcode === 12 || opcode === 13 || opcode === 14 || opcode === 15) {
         const frameHeader:Buffer = Buffer.alloc(2),
             frameBody:Buffer = Buffer.from(body as Buffer).subarray(0, 125);
         frameHeader[0] = 128 + opcode;
-        frameHeader[1] = frameBody.length;
-        socket.queue.splice(0, 0, [frameHeader, frameBody]);
-        if (socket.status === "open") {
+        frameHeader[1] = frameBody.byteLength;
+        if (opcode === 8) {
+            socket.queue = [[frameHeader, frameBody]];
+            socket.queue_index = 0;
+            socket.status = "closed";
             writeFrame();
+        } else {
+            socket.queue.splice((socket.status === "open")
+                ? socket.queue_index
+                : socket.queue_index + 1, 0, [frameHeader, frameBody]);
+            if (socket.status === "open") {
+                writeFrame();
+            }
         }
     }
 };

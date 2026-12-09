@@ -8,6 +8,508 @@ import vars from "../core/vars.ts";
 
 const test_performance = function test_performance():void {
     const time_start:bigint = process.hrtime.bigint(),
+        trials:[services_test_performance_input, number][][] = [
+            // ws - 4, send only
+            [
+                [{
+                    body: "",
+                    encryption: false,
+                    frame_body_size: 16382,
+                    location: "127.0.0.1",
+                    measure: "send",
+                    port: 0,
+                    quantity_tests: 10,
+                    quantity_transmit: 100,
+                    type: "websocket"
+                }, 4],
+                [{
+                    body: "",
+                    encryption: false,
+                    frame_body_size: 16382,
+                    location: "127.0.0.1",
+                    measure: "send",
+                    port: 0,
+                    quantity_tests: 10,
+                    quantity_transmit: 1000,
+                    type: "websocket"
+                }, 4],
+                [{
+                    body: "",
+                    encryption: false,
+                    frame_body_size: 16382,
+                    location: "127.0.0.1",
+                    measure: "send",
+                    port: 0,
+                    quantity_tests: 10,
+                    quantity_transmit: 10000,
+                    type: "websocket"
+                }, 4],
+                [{
+                    body: "",
+                    encryption: false,
+                    frame_body_size: 16382,
+                    location: "127.0.0.1",
+                    measure: "send",
+                    port: 0,
+                    quantity_tests: 10,
+                    quantity_transmit: 100000,
+                    type: "websocket"
+                }, 4],
+                [{
+                    body: "",
+                    encryption: false,
+                    frame_body_size: 16382,
+                    location: "127.0.0.1",
+                    measure: "send",
+                    port: 0,
+                    quantity_tests: 10,
+                    quantity_transmit: 1000000,
+                    type: "websocket"
+                }, 4],
+                [{
+                    body: "",
+                    encryption: false,
+                    frame_body_size: 16382,
+                    location: "127.0.0.1",
+                    measure: "send",
+                    port: 0,
+                    quantity_tests: 10,
+                    quantity_transmit: 10000000,
+                    type: "websocket"
+                }, 4],
+                [{
+                    body: "",
+                    encryption: false,
+                    frame_body_size: 16382,
+                    location: "127.0.0.1",
+                    measure: "send",
+                    port: 0,
+                    quantity_tests: 10,
+                    quantity_transmit: 100000000,
+                    type: "websocket"
+                }, 4]
+            ],
+            // ws - 4, round trip
+            [
+                [{
+                    body: "",
+                    encryption: false,
+                    frame_body_size: 16382,
+                    location: "127.0.0.1",
+                    measure: "roundtrip",
+                    port: 0,
+                    quantity_tests: 10,
+                    quantity_transmit: 100,
+                    type: "websocket"
+                }, 4],
+                [{
+                    body: "",
+                    encryption: false,
+                    frame_body_size: 16382,
+                    location: "127.0.0.1",
+                    measure: "roundtrip",
+                    port: 0,
+                    quantity_tests: 10,
+                    quantity_transmit: 1000,
+                    type: "websocket"
+                }, 4],
+                [{
+                    body: "",
+                    encryption: false,
+                    frame_body_size: 16382,
+                    location: "127.0.0.1",
+                    measure: "roundtrip",
+                    port: 0,
+                    quantity_tests: 10,
+                    quantity_transmit: 10000,
+                    type: "websocket"
+                }, 4],
+                [{
+                    body: "",
+                    encryption: false,
+                    frame_body_size: 16382,
+                    location: "127.0.0.1",
+                    measure: "roundtrip",
+                    port: 0,
+                    quantity_tests: 10,
+                    quantity_transmit: 100000,
+                    type: "websocket"
+                }, 4],
+                [{
+                    body: "",
+                    encryption: false,
+                    frame_body_size: 16382,
+                    location: "127.0.0.1",
+                    measure: "roundtrip",
+                    port: 0,
+                    quantity_tests: 10,
+                    quantity_transmit: 1000000,
+                    type: "websocket"
+                }, 4],
+                [{
+                    body: "",
+                    encryption: false,
+                    frame_body_size: 16382,
+                    location: "127.0.0.1",
+                    measure: "roundtrip",
+                    port: 0,
+                    quantity_tests: 10,
+                    quantity_transmit: 10000000,
+                    type: "websocket"
+                }, 4],
+                [{
+                    body: "",
+                    encryption: false,
+                    frame_body_size: 16382,
+                    location: "127.0.0.1",
+                    measure: "roundtrip",
+                    port: 0,
+                    quantity_tests: 10,
+                    quantity_transmit: 100000000,
+                    type: "websocket"
+                }, 4]
+            ],
+            // ws - 4096
+            [
+                [{
+                    body: "",
+                    encryption: false,
+                    frame_body_size: 16382,
+                    location: "127.0.0.1",
+                    measure: "send",
+                    port: 0,
+                    quantity_tests: 10,
+                    quantity_transmit: 100,
+                    type: "websocket"
+                }, 4096],
+                [{
+                    body: "",
+                    encryption: false,
+                    frame_body_size: 16382,
+                    location: "127.0.0.1",
+                    measure: "send",
+                    port: 0,
+                    quantity_tests: 10,
+                    quantity_transmit: 1000,
+                    type: "websocket"
+                }, 4096],
+                [{
+                    body: "",
+                    encryption: false,
+                    frame_body_size: 16382,
+                    location: "127.0.0.1",
+                    measure: "send",
+                    port: 0,
+                    quantity_tests: 10,
+                    quantity_transmit: 10000,
+                    type: "websocket"
+                }, 4096],
+                [{
+                    body: "",
+                    encryption: false,
+                    frame_body_size: 16382,
+                    location: "127.0.0.1",
+                    measure: "send",
+                    port: 0,
+                    quantity_tests: 10,
+                    quantity_transmit: 100000,
+                    type: "websocket"
+                }, 4096],
+                [{
+                    body: "",
+                    encryption: false,
+                    frame_body_size: 16382,
+                    location: "127.0.0.1",
+                    measure: "send",
+                    port: 0,
+                    quantity_tests: 10,
+                    quantity_transmit: 1000000,
+                    type: "websocket"
+                }, 4096],
+                [{
+                    body: "",
+                    encryption: false,
+                    frame_body_size: 16382,
+                    location: "127.0.0.1",
+                    measure: "send",
+                    port: 0,
+                    quantity_tests: 10,
+                    quantity_transmit: 10000000,
+                    type: "websocket"
+                }, 4096]
+            ],
+            // ws - 16384
+            [
+                [{
+                    body: "",
+                    encryption: false,
+                    frame_body_size: 16382,
+                    location: "127.0.0.1",
+                    measure: "send",
+                    port: 0,
+                    quantity_tests: 10,
+                    quantity_transmit: 100,
+                    type: "websocket"
+                }, 16384],
+                [{
+                    body: "",
+                    encryption: false,
+                    frame_body_size: 16382,
+                    location: "127.0.0.1",
+                    measure: "send",
+                    port: 0,
+                    quantity_tests: 10,
+                    quantity_transmit: 1000,
+                    type: "websocket"
+                }, 16384],
+                [{
+                    body: "",
+                    encryption: false,
+                    frame_body_size: 16382,
+                    location: "127.0.0.1",
+                    measure: "send",
+                    port: 0,
+                    quantity_tests: 10,
+                    quantity_transmit: 10000,
+                    type: "websocket"
+                }, 16384],
+                [{
+                    body: "",
+                    encryption: false,
+                    frame_body_size: 16382,
+                    location: "127.0.0.1",
+                    measure: "send",
+                    port: 0,
+                    quantity_tests: 10,
+                    quantity_transmit: 100000,
+                    type: "websocket"
+                }, 16384],
+                [{
+                    body: "",
+                    encryption: false,
+                    frame_body_size: 16382,
+                    location: "127.0.0.1",
+                    measure: "send",
+                    port: 0,
+                    quantity_tests: 10,
+                    quantity_transmit: 1000000,
+                    type: "websocket"
+                }, 16384],
+                [{
+                    body: "",
+                    encryption: false,
+                    frame_body_size: 16382,
+                    location: "127.0.0.1",
+                    measure: "send",
+                    port: 0,
+                    quantity_tests: 10,
+                    quantity_transmit: 10000000,
+                    type: "websocket"
+                }, 16384]
+            ],
+            // ws - 1024*1024, 16382
+            [
+                [{
+                    body: "",
+                    encryption: false,
+                    frame_body_size: 16382,
+                    location: "127.0.0.1",
+                    measure: "send",
+                    port: 0,
+                    quantity_tests: 10,
+                    quantity_transmit: 100,
+                    type: "websocket"
+                }, 1024 * 1024],
+                [{
+                    body: "",
+                    encryption: false,
+                    frame_body_size: 16382,
+                    location: "127.0.0.1",
+                    measure: "send",
+                    port: 0,
+                    quantity_tests: 10,
+                    quantity_transmit: 1000,
+                    type: "websocket"
+                }, 1024 * 1024],
+                [{
+                    body: "",
+                    encryption: false,
+                    frame_body_size: 16382,
+                    location: "127.0.0.1",
+                    measure: "send",
+                    port: 0,
+                    quantity_tests: 10,
+                    quantity_transmit: 10000,
+                    type: "websocket"
+                }, 1024 * 1024],
+                [{
+                    body: "",
+                    encryption: false,
+                    frame_body_size: 16382,
+                    location: "127.0.0.1",
+                    measure: "send",
+                    port: 0,
+                    quantity_tests: 10,
+                    quantity_transmit: 100000,
+                    type: "websocket"
+                }, 1024 * 1024]
+            ],
+            // ws - 1024*1024, 1e6
+            [
+                [{
+                    body: "",
+                    encryption: false,
+                    frame_body_size: 1e6,
+                    location: "127.0.0.1",
+                    measure: "send",
+                    port: 0,
+                    quantity_tests: 10,
+                    quantity_transmit: 100,
+                    type: "websocket"
+                }, 1024 * 1024],
+                [{
+                    body: "",
+                    encryption: false,
+                    frame_body_size: 1e6,
+                    location: "127.0.0.1",
+                    measure: "send",
+                    port: 0,
+                    quantity_tests: 10,
+                    quantity_transmit: 1000,
+                    type: "websocket"
+                }, 1024 * 1024],
+                [{
+                    body: "",
+                    encryption: false,
+                    frame_body_size: 1e6,
+                    location: "127.0.0.1",
+                    measure: "send",
+                    port: 0,
+                    quantity_tests: 10,
+                    quantity_transmit: 10000,
+                    type: "websocket"
+                }, 1024 * 1024],
+                [{
+                    body: "",
+                    encryption: false,
+                    frame_body_size: 1e6,
+                    location: "127.0.0.1",
+                    measure: "send",
+                    port: 0,
+                    quantity_tests: 10,
+                    quantity_transmit: 100000,
+                    type: "websocket"
+                }, 1024 * 1024]
+            ],
+            // http - 4
+            [
+                [{
+                    body: "",
+                    encryption: false,
+                    frame_body_size: 16382,
+                    location: "127.0.0.1",
+                    measure: "send",
+                    port: 0,
+                    quantity_tests: 10,
+                    quantity_transmit: 100,
+                    type: "http"
+                }, 4],
+                [{
+                    body: "",
+                    encryption: false,
+                    frame_body_size: 16382,
+                    location: "127.0.0.1",
+                    measure: "send",
+                    port: 0,
+                    quantity_tests: 10,
+                    quantity_transmit: 2500,
+                    type: "http"
+                }, 4],
+                [{
+                    body: "",
+                    encryption: false,
+                    frame_body_size: 16382,
+                    location: "127.0.0.1",
+                    measure: "send",
+                    port: 0,
+                    quantity_tests: 10,
+                    quantity_transmit: 10000,
+                    type: "http"
+                }, 4]
+            ],
+            // http - 14024
+            [
+                [{
+                    body: "",
+                    encryption: false,
+                    frame_body_size: 16382,
+                    location: "127.0.0.1",
+                    measure: "send",
+                    port: 0,
+                    quantity_tests: 10,
+                    quantity_transmit: 100,
+                    type: "http"
+                }, 14024],
+                [{
+                    body: "",
+                    encryption: false,
+                    frame_body_size: 16382,
+                    location: "127.0.0.1",
+                    measure: "send",
+                    port: 0,
+                    quantity_tests: 10,
+                    quantity_transmit: 2500,
+                    type: "http"
+                }, 14024],
+                [{
+                    body: "",
+                    encryption: false,
+                    frame_body_size: 16382,
+                    location: "127.0.0.1",
+                    measure: "send",
+                    port: 0,
+                    quantity_tests: 10,
+                    quantity_transmit: 10000,
+                    type: "http"
+                }, 14024]
+            ],
+            // http - 1024*1024
+            [
+                [{
+                    body: "",
+                    encryption: false,
+                    frame_body_size: 16382,
+                    location: "127.0.0.1",
+                    measure: "send",
+                    port: 0,
+                    quantity_tests: 10,
+                    quantity_transmit: 100,
+                    type: "http"
+                }, 1024 * 1024],
+                [{
+                    body: "",
+                    encryption: false,
+                    frame_body_size: 16382,
+                    location: "127.0.0.1",
+                    measure: "send",
+                    port: 0,
+                    quantity_tests: 10,
+                    quantity_transmit: 2500,
+                    type: "http"
+                }, 1024 * 1024],
+                [{
+                    body: "",
+                    encryption: false,
+                    frame_body_size: 16382,
+                    location: "127.0.0.1",
+                    measure: "send",
+                    port: 0,
+                    quantity_tests: 10,
+                    quantity_transmit: 10000,
+                    type: "http"
+                }, 1024 * 1024]
+            ]
+        ],
         servers:string[] = Object.keys(vars.data.server),
         len_servers:number = servers.length;
     let index:number = 0,
@@ -126,510 +628,11 @@ const test_performance = function test_performance():void {
             test_create = function test_performance_testCreate(index_primary:number, index_minor:number):services_test_performance_input {
                 const test_item:[services_test_performance_input, number] = trials[index_primary][index_minor];
                 test_item[0].body = "a".repeat(test_item[1]);
+                test_item[0].port = (test_item[0].encryption === true)
+                    ? vars.test.servers[0].port_secure
+                    : vars.test.servers[0].port_open;
                 return test_item[0];
             },
-            trials:[services_test_performance_input, number][][] = [
-                // ws - 4, send only
-                [
-                    [{
-                        body: "",
-                        encryption: false,
-                        frame_body_size: 16382,
-                        location: "127.0.0.1",
-                        measure: "send",
-                        port: vars.test.servers[0].port_open,
-                        quantity_tests: 10,
-                        quantity_transmit: 100,
-                        type: "websocket"
-                    }, 4],
-                    [{
-                        body: "",
-                        encryption: false,
-                        frame_body_size: 16382,
-                        location: "127.0.0.1",
-                        measure: "send",
-                        port: vars.test.servers[0].port_open,
-                        quantity_tests: 10,
-                        quantity_transmit: 1000,
-                        type: "websocket"
-                    }, 4],
-                    [{
-                        body: "",
-                        encryption: false,
-                        frame_body_size: 16382,
-                        location: "127.0.0.1",
-                        measure: "send",
-                        port: vars.test.servers[0].port_open,
-                        quantity_tests: 10,
-                        quantity_transmit: 10000,
-                        type: "websocket"
-                    }, 4],
-                    [{
-                        body: "",
-                        encryption: false,
-                        frame_body_size: 16382,
-                        location: "127.0.0.1",
-                        measure: "send",
-                        port: vars.test.servers[0].port_open,
-                        quantity_tests: 10,
-                        quantity_transmit: 100000,
-                        type: "websocket"
-                    }, 4],
-                    [{
-                        body: "",
-                        encryption: false,
-                        frame_body_size: 16382,
-                        location: "127.0.0.1",
-                        measure: "send",
-                        port: vars.test.servers[0].port_open,
-                        quantity_tests: 10,
-                        quantity_transmit: 1000000,
-                        type: "websocket"
-                    }, 4],
-                    [{
-                        body: "",
-                        encryption: false,
-                        frame_body_size: 16382,
-                        location: "127.0.0.1",
-                        measure: "send",
-                        port: vars.test.servers[0].port_open,
-                        quantity_tests: 10,
-                        quantity_transmit: 10000000,
-                        type: "websocket"
-                    }, 4],
-                    [{
-                        body: "",
-                        encryption: false,
-                        frame_body_size: 16382,
-                        location: "127.0.0.1",
-                        measure: "send",
-                        port: vars.test.servers[0].port_open,
-                        quantity_tests: 10,
-                        quantity_transmit: 100000000,
-                        type: "websocket"
-                    }, 4]
-                ],
-                // ws - 4, round trip
-                [
-                    [{
-                        body: "",
-                        encryption: false,
-                        frame_body_size: 16382,
-                        location: "127.0.0.1",
-                        measure: "roundtrip",
-                        port: vars.test.servers[0].port_open,
-                        quantity_tests: 10,
-                        quantity_transmit: 100,
-                        type: "websocket"
-                    }, 4],
-                    [{
-                        body: "",
-                        encryption: false,
-                        frame_body_size: 16382,
-                        location: "127.0.0.1",
-                        measure: "roundtrip",
-                        port: vars.test.servers[0].port_open,
-                        quantity_tests: 10,
-                        quantity_transmit: 1000,
-                        type: "websocket"
-                    }, 4],
-                    [{
-                        body: "",
-                        encryption: false,
-                        frame_body_size: 16382,
-                        location: "127.0.0.1",
-                        measure: "roundtrip",
-                        port: vars.test.servers[0].port_open,
-                        quantity_tests: 10,
-                        quantity_transmit: 10000,
-                        type: "websocket"
-                    }, 4],
-                    [{
-                        body: "",
-                        encryption: false,
-                        frame_body_size: 16382,
-                        location: "127.0.0.1",
-                        measure: "roundtrip",
-                        port: vars.test.servers[0].port_open,
-                        quantity_tests: 10,
-                        quantity_transmit: 100000,
-                        type: "websocket"
-                    }, 4],
-                    [{
-                        body: "",
-                        encryption: false,
-                        frame_body_size: 16382,
-                        location: "127.0.0.1",
-                        measure: "roundtrip",
-                        port: vars.test.servers[0].port_open,
-                        quantity_tests: 10,
-                        quantity_transmit: 1000000,
-                        type: "websocket"
-                    }, 4],
-                    [{
-                        body: "",
-                        encryption: false,
-                        frame_body_size: 16382,
-                        location: "127.0.0.1",
-                        measure: "roundtrip",
-                        port: vars.test.servers[0].port_open,
-                        quantity_tests: 10,
-                        quantity_transmit: 10000000,
-                        type: "websocket"
-                    }, 4],
-                    [{
-                        body: "",
-                        encryption: false,
-                        frame_body_size: 16382,
-                        location: "127.0.0.1",
-                        measure: "roundtrip",
-                        port: vars.test.servers[0].port_open,
-                        quantity_tests: 10,
-                        quantity_transmit: 100000000,
-                        type: "websocket"
-                    }, 4]
-                ],
-                // ws - 4096
-                [
-                    [{
-                        body: "",
-                        encryption: false,
-                        frame_body_size: 16382,
-                        location: "127.0.0.1",
-                        measure: "send",
-                        port: vars.test.servers[0].port_open,
-                        quantity_tests: 10,
-                        quantity_transmit: 100,
-                        type: "websocket"
-                    }, 4096],
-                    [{
-                        body: "",
-                        encryption: false,
-                        frame_body_size: 16382,
-                        location: "127.0.0.1",
-                        measure: "send",
-                        port: vars.test.servers[0].port_open,
-                        quantity_tests: 10,
-                        quantity_transmit: 1000,
-                        type: "websocket"
-                    }, 4096],
-                    [{
-                        body: "",
-                        encryption: false,
-                        frame_body_size: 16382,
-                        location: "127.0.0.1",
-                        measure: "send",
-                        port: vars.test.servers[0].port_open,
-                        quantity_tests: 10,
-                        quantity_transmit: 10000,
-                        type: "websocket"
-                    }, 4096],
-                    [{
-                        body: "",
-                        encryption: false,
-                        frame_body_size: 16382,
-                        location: "127.0.0.1",
-                        measure: "send",
-                        port: vars.test.servers[0].port_open,
-                        quantity_tests: 10,
-                        quantity_transmit: 100000,
-                        type: "websocket"
-                    }, 4096],
-                    [{
-                        body: "",
-                        encryption: false,
-                        frame_body_size: 16382,
-                        location: "127.0.0.1",
-                        measure: "send",
-                        port: vars.test.servers[0].port_open,
-                        quantity_tests: 10,
-                        quantity_transmit: 1000000,
-                        type: "websocket"
-                    }, 4096],
-                    [{
-                        body: "",
-                        encryption: false,
-                        frame_body_size: 16382,
-                        location: "127.0.0.1",
-                        measure: "send",
-                        port: vars.test.servers[0].port_open,
-                        quantity_tests: 10,
-                        quantity_transmit: 10000000,
-                        type: "websocket"
-                    }, 4096]
-                ],
-                // ws - 16384
-                [
-                    [{
-                        body: "",
-                        encryption: false,
-                        frame_body_size: 16382,
-                        location: "127.0.0.1",
-                        measure: "send",
-                        port: vars.test.servers[0].port_open,
-                        quantity_tests: 10,
-                        quantity_transmit: 100,
-                        type: "websocket"
-                    }, 16384],
-                    [{
-                        body: "",
-                        encryption: false,
-                        frame_body_size: 16382,
-                        location: "127.0.0.1",
-                        measure: "send",
-                        port: vars.test.servers[0].port_open,
-                        quantity_tests: 10,
-                        quantity_transmit: 1000,
-                        type: "websocket"
-                    }, 16384],
-                    [{
-                        body: "",
-                        encryption: false,
-                        frame_body_size: 16382,
-                        location: "127.0.0.1",
-                        measure: "send",
-                        port: vars.test.servers[0].port_open,
-                        quantity_tests: 10,
-                        quantity_transmit: 10000,
-                        type: "websocket"
-                    }, 16384],
-                    [{
-                        body: "",
-                        encryption: false,
-                        frame_body_size: 16382,
-                        location: "127.0.0.1",
-                        measure: "send",
-                        port: vars.test.servers[0].port_open,
-                        quantity_tests: 10,
-                        quantity_transmit: 100000,
-                        type: "websocket"
-                    }, 16384],
-                    [{
-                        body: "",
-                        encryption: false,
-                        frame_body_size: 16382,
-                        location: "127.0.0.1",
-                        measure: "send",
-                        port: vars.test.servers[0].port_open,
-                        quantity_tests: 10,
-                        quantity_transmit: 1000000,
-                        type: "websocket"
-                    }, 16384],
-                    [{
-                        body: "",
-                        encryption: false,
-                        frame_body_size: 16382,
-                        location: "127.0.0.1",
-                        measure: "send",
-                        port: vars.test.servers[0].port_open,
-                        quantity_tests: 10,
-                        quantity_transmit: 10000000,
-                        type: "websocket"
-                    }, 16384]
-                ],
-                // ws - 1024*1024, 16382
-                [
-                    [{
-                        body: "",
-                        encryption: false,
-                        frame_body_size: 16382,
-                        location: "127.0.0.1",
-                        measure: "send",
-                        port: vars.test.servers[0].port_open,
-                        quantity_tests: 10,
-                        quantity_transmit: 100,
-                        type: "websocket"
-                    }, 1024 * 1024],
-                    [{
-                        body: "",
-                        encryption: false,
-                        frame_body_size: 16382,
-                        location: "127.0.0.1",
-                        measure: "send",
-                        port: vars.test.servers[0].port_open,
-                        quantity_tests: 10,
-                        quantity_transmit: 1000,
-                        type: "websocket"
-                    }, 1024 * 1024],
-                    [{
-                        body: "",
-                        encryption: false,
-                        frame_body_size: 16382,
-                        location: "127.0.0.1",
-                        measure: "send",
-                        port: vars.test.servers[0].port_open,
-                        quantity_tests: 10,
-                        quantity_transmit: 10000,
-                        type: "websocket"
-                    }, 1024 * 1024],
-                    [{
-                        body: "",
-                        encryption: false,
-                        frame_body_size: 16382,
-                        location: "127.0.0.1",
-                        measure: "send",
-                        port: vars.test.servers[0].port_open,
-                        quantity_tests: 10,
-                        quantity_transmit: 100000,
-                        type: "websocket"
-                    }, 1024 * 1024]
-                ],
-                // ws - 1024*1024, 1e6
-                [
-                    [{
-                        body: "",
-                        encryption: false,
-                        frame_body_size: 1e6,
-                        location: "127.0.0.1",
-                        measure: "send",
-                        port: vars.test.servers[0].port_open,
-                        quantity_tests: 10,
-                        quantity_transmit: 100,
-                        type: "websocket"
-                    }, 1024 * 1024],
-                    [{
-                        body: "",
-                        encryption: false,
-                        frame_body_size: 1e6,
-                        location: "127.0.0.1",
-                        measure: "send",
-                        port: vars.test.servers[0].port_open,
-                        quantity_tests: 10,
-                        quantity_transmit: 1000,
-                        type: "websocket"
-                    }, 1024 * 1024],
-                    [{
-                        body: "",
-                        encryption: false,
-                        frame_body_size: 1e6,
-                        location: "127.0.0.1",
-                        measure: "send",
-                        port: vars.test.servers[0].port_open,
-                        quantity_tests: 10,
-                        quantity_transmit: 10000,
-                        type: "websocket"
-                    }, 1024 * 1024],
-                    [{
-                        body: "",
-                        encryption: false,
-                        frame_body_size: 1e6,
-                        location: "127.0.0.1",
-                        measure: "send",
-                        port: vars.test.servers[0].port_open,
-                        quantity_tests: 10,
-                        quantity_transmit: 100000,
-                        type: "websocket"
-                    }, 1024 * 1024]
-                ],
-                // http - 4
-                [
-                    [{
-                        body: "",
-                        encryption: false,
-                        frame_body_size: 16382,
-                        location: "127.0.0.1",
-                        measure: "send",
-                        port: vars.test.servers[0].port_open,
-                        quantity_tests: 10,
-                        quantity_transmit: 100,
-                        type: "http"
-                    }, 4],
-                    [{
-                        body: "",
-                        encryption: false,
-                        frame_body_size: 16382,
-                        location: "127.0.0.1",
-                        measure: "send",
-                        port: vars.test.servers[0].port_open,
-                        quantity_tests: 10,
-                        quantity_transmit: 2500,
-                        type: "http"
-                    }, 4],
-                    [{
-                        body: "",
-                        encryption: false,
-                        frame_body_size: 16382,
-                        location: "127.0.0.1",
-                        measure: "send",
-                        port: vars.test.servers[0].port_open,
-                        quantity_tests: 10,
-                        quantity_transmit: 10000,
-                        type: "http"
-                    }, 4]
-                ],
-                // http - 14024
-                [
-                    [{
-                        body: "",
-                        encryption: false,
-                        frame_body_size: 16382,
-                        location: "127.0.0.1",
-                        measure: "send",
-                        port: vars.test.servers[0].port_open,
-                        quantity_tests: 10,
-                        quantity_transmit: 100,
-                        type: "http"
-                    }, 14024],
-                    [{
-                        body: "",
-                        encryption: false,
-                        frame_body_size: 16382,
-                        location: "127.0.0.1",
-                        measure: "send",
-                        port: vars.test.servers[0].port_open,
-                        quantity_tests: 10,
-                        quantity_transmit: 2500,
-                        type: "http"
-                    }, 14024],
-                    [{
-                        body: "",
-                        encryption: false,
-                        frame_body_size: 16382,
-                        location: "127.0.0.1",
-                        measure: "send",
-                        port: vars.test.servers[0].port_open,
-                        quantity_tests: 10,
-                        quantity_transmit: 10000,
-                        type: "http"
-                    }, 14024]
-                ],
-                // http - 1024*1024
-                [
-                    [{
-                        body: "",
-                        encryption: false,
-                        frame_body_size: 16382,
-                        location: "127.0.0.1",
-                        measure: "send",
-                        port: vars.test.servers[0].port_open,
-                        quantity_tests: 10,
-                        quantity_transmit: 100,
-                        type: "http"
-                    }, 1024 * 1024],
-                    [{
-                        body: "",
-                        encryption: false,
-                        frame_body_size: 16382,
-                        location: "127.0.0.1",
-                        measure: "send",
-                        port: vars.test.servers[0].port_open,
-                        quantity_tests: 10,
-                        quantity_transmit: 2500,
-                        type: "http"
-                    }, 1024 * 1024],
-                    [{
-                        body: "",
-                        encryption: false,
-                        frame_body_size: 16382,
-                        location: "127.0.0.1",
-                        measure: "send",
-                        port: vars.test.servers[0].port_open,
-                        quantity_tests: 10,
-                        quantity_transmit: 10000,
-                        type: "http"
-                    }, 1024 * 1024]
-                ]
-            ],
             len_groups:number = trials.length,
             asterisk:string = `${vars.text.angry}*${vars.text.none} `,
             os:string =     `${asterisk + vars.text.cyan}OS${vars.text.none}     - ${vars.os.main.os.name} ${vars.os.main.os.release}`,
