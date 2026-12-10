@@ -29,6 +29,9 @@ const send = function transmit_send(body:Buffer|socket_data|string, socket:webso
             
             // prevent large jobs from crashing the application
             if (socket.queue_size > vars.environment.writable || dataPackage.byteLength > vars.environment.writable) {
+                if (vars.options.mode === "test-performance") {
+                    socket.userAgent = `Data queued for transfer (${socket.queue_size.commas()} bytes) exceeds the maximum authorized memory space: ${vars.environment.writable.commas()} bytes.`;
+                }
                 socket.destroy();
                 return;
             }

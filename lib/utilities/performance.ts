@@ -174,6 +174,12 @@ const performance = function utilities_performance(input:services_test_performan
                             test_time[test_time.length - 1][index_value] = process.hrtime.bigint();
                             flags[measure] = true;
                             if (input.measure === "send" || (input.measure === "roundtrip" && flags.roundtrip === true && flags.send === true)) {
+                                socket_test.removeAllListeners("close");
+                                socket_test.removeAllListeners("connect");
+                                socket_test.removeAllListeners("data");
+                                socket_test.removeAllListeners("drain");
+                                socket_test.removeAllListeners("end");
+                                socket_test.removeAllListeners("ready");
                                 socket_test.destroy();
                                 const mem:os_node_memoryUsage = process.memoryUsage();
                                 memory[memory.length - 1][1] = mem.external + mem.heapUsed + mem.rss;
@@ -195,7 +201,23 @@ const performance = function utilities_performance(input:services_test_performan
                                     times(message, Buffer.from(input.body).byteLength, true);
                                 }
                             } else {
-                                const batch:boolean = (vars.environment.runtime === "bun" || input.quantity_transmit > 5e6),
+                                const end = function utilities_testPerformance_testWebsocket_hash_create_end(this:websocket_client, error:node_error):void {
+                                        this.removeAllListeners("close");
+                                        this.removeAllListeners("connect");
+                                        this.removeAllListeners("data");
+                                        this.removeAllListeners("drain");
+                                        this.removeAllListeners("end");
+                                        this.removeAllListeners("ready");
+                                        this.destroy();
+                                        if (error === undefined) {
+                                            times("Socket ended before test completed.", 0, true);
+                                        } else if (typeof socket_test.userAgent === "string" && socket_test.userAgent.length > 0) {
+                                            times(socket_test.userAgent, 0, true);
+                                        } else {
+                                            times(error.message, 0, true);
+                                        }
+                                    },
+                                    batch:boolean = (vars.environment.runtime === "bun" || input.quantity_transmit > 5e6),
                                     send_batch = function utilities_testPerformance_testWebsocket_hash_create_sendBatch():void {
                                         const send_delay = function utilities_testPerformance_testWebSocket_hash_create_sendBatch_sendDelay():void {
                                             count_send = count_send + 1;
@@ -205,6 +227,9 @@ const performance = function utilities_performance(input:services_test_performan
                                     };
                                 let index:number = input.quantity_transmit,
                                     count_send:number = 0;
+                                socket_test.on("close", end);
+                                socket_test.on("end", end);
+                                socket_test.on("error", end);
                                 socket_test.segmentation = input.frame_body_size;
                                 socket_test.proxy = null;
                                 socket_test.queue_callback = function utilities_testPerformance_testWebSocket_hash_create_queueCallback():void {
@@ -251,7 +276,7 @@ const performance = function utilities_performance(input:services_test_performan
             });
         },
         test_type = function utilities_testPerformance_testType():void {
-            // console.log("test index "+index_test+" "+(Number(process.hrtime.bigint() - time_start) / 1e9));
+            // console.log(index_test+" - "+(Number(process.hrtime.bigint() - time_start) / 1e9)+" - "+process.memoryUsage().rss.bytes_long());
             const mem:os_node_memoryUsage = process.memoryUsage();
             memory.push([mem.external + mem.heapUsed + mem.rss, 0]);
             test_time.push([process.hrtime.bigint(), 0n, 0n]);
