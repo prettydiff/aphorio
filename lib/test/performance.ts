@@ -542,6 +542,7 @@ const test_performance = function test_performance():void {
                     heading = function test_performance_begin_heading(message:string):string {
                         return vars.text.underline + message + vars.text.none;
                     },
+                    error_output:string[] = [],
                     html_output:string[] = [],
                     secondary_output:[string, string][] = [],
                     message = function test_performance_begin_message(trial:number, html:boolean):string {
@@ -587,7 +588,7 @@ const test_performance = function test_performance():void {
                         index_trial = index_trial + 1;
                         // test complete, no error
                         if (output.summary === "Test complete.") {
-                            log.shell([`${asterisk} ${(word_send === "send only") ? pad((output.send.average / 1e9).commas(), 10, "right") : pad((output.roundtrip.average / 1e9).commas(), 10, "right")} seconds - ${pad(output.quantity_transmit.commas(), 9, "left")} transmissions, ${Math.round(output.memory.average).bytes_long()} memory consumed, ${(Number(process.hrtime.bigint() - time_trial_start) / 1e9).commas()} trial time`]);
+                            log.shell([`${asterisk} ${(word_send === "send only") ? pad((output.send.average / 1e9).commas(), 10, "right") : pad((output.roundtrip.average / 1e9).commas(), 10, "right")} seconds - ${pad(output.quantity_transmit.commas(), 11, "left")} transmissions, ${Math.round(output.memory.average).bytes_long()} memory consumed, ${(Number(process.hrtime.bigint() - time_trial_start) / 1e9).commas()} trial time`]);
                             if (flags.primary === true) {
                                 html_output.push("<tr>");
                                 if (flags.both === true) {
@@ -628,12 +629,14 @@ const test_performance = function test_performance():void {
                             }
                         // test complete, with unexpected result
                         } else {
-                            log.shell([output.summary]);
+                            log.shell([`${asterisk} ${output.summary}`]);
                             if (flags.primary === true) {
                                 if (flags.both === true) {
+                                    error_count = error_count + 1;
+                                    error_output.push(`<li id="error-${error_count}">${error_count}. ${output.summary}</li>`);
                                     if (vars.environment.runtime === "bun") {
                                         // 1 - bun average time in seconds
-                                        html_output.push(`    <td class="error" data-error="${output.summary}">Error</td>`);
+                                        html_output.push(`    <td class="error">Error <sup><a href="#error-${error_count}">${error_count}</a></sup></td>`);
                                         // 2 - bun total memory consumed
                                         html_output.push("    <td class=\"error\">Error</td>");
                                         // 1a - node average time in seconds
@@ -646,7 +649,7 @@ const test_performance = function test_performance():void {
                                         // 2 - bun total memory consumed
                                         html_output.push("<td></td>");
                                         // 1a - node average time in seconds
-                                        html_output.push(`    <td class="error" data-error="${output.summary}">Error</td>`);
+                                        html_output.push(`    <td class="error">Error <sup><a href="#error-${error_count}">${error_count}</a></sup></td>`);
                                         // 2a - node total memory consumed
                                         html_output.push("    <td class=\"error\"<>Error</td>");
                                     }
@@ -654,7 +657,7 @@ const test_performance = function test_performance():void {
                                     html_output.push(`<tr><td class="error" colspan="${span}">Error - ${output.summary}</td></tr>`);
                                 }
                             } else {
-                                secondary_output.push([`Error - ${output.summary}`, ""]);
+                                secondary_output.push([output.summary, ""]);
                             }
                         }
                         // more trials in the given trial group
@@ -695,12 +698,21 @@ const test_performance = function test_performance():void {
                                     } else {
                                         output.push(`${vars.environment.runtime} execution time: ${(Number(process.hrtime.bigint() - time_start) / 1e9).time_elapsed()}`);
                                     }
+                                    if (error_output.length === 1) {
+                                        error_output.push("<li>none</li>");
+                                    }
+                                    error_output.push("</ul>");
+                                    html_output.push("</tbody></table>");
+                                    html_output.push("");
                                     file.write({
                                         callback: null,
-                                        contents: html_output.join("\n"),
+                                        contents: (flags.both === true)
+                                            ? html_output.join("\n") + error_output.join("\n")
+                                            : html_output.join("\n"),
                                         location: `${vars.path.project.replace(`${vars.path.sep}test-proxy`, "")}test-dashboard${vars.path.sep}performance.html`,
                                         section: "test-automation"
                                     });
+                                    output.push("\u0007\u0007");
                                     log.shell(output);
                                     process.exit(0);
                                 };
@@ -716,7 +728,9 @@ const test_performance = function test_performance():void {
                                             do {
                                                 if (html_output[index_html] === "<td></td>") {
                                                     if (output_secondary[index_secondary][1] === "") {
-                                                        html_output[index_html] = `    <td class="error" data-error="${output_secondary[index_secondary][0]}">Error</td>`;
+                                                        error_count = error_count + 1;
+                                                        error_output.push(`<li id="error-${error_count}">${error_count}. ${output_secondary[index_secondary][0]}</li>`);
+                                                        html_output[index_html] = `    <td class="error">Error <sup><a href="#error-${error_count}">${error_count}</a></sup></td>`;
                                                         html_output[index_html + 1] = "    <td class=\"error\">Error</td>";
                                                     } else {
                                                         html_output[index_html] = `    <td>${output_secondary[index_secondary][0]}</td>`;
@@ -741,7 +755,7 @@ const test_performance = function test_performance():void {
                                     log.shell([
                                         "",
                                         `${vars.text.cyan}Primary runtime is complete. Starting secondary runtime.${vars.text.none}`,
-                                        ""
+                                        "\u0007"
                                     ]);
                                     secondary.execute();
                                     secondary.spawn.stdout.pipe(process.stdout);
@@ -770,6 +784,7 @@ const test_performance = function test_performance():void {
                     cpu:string =    `${asterisk + vars.text.cyan}CPU${vars.text.none}    - ${vars.os.main.machine.cpu.name} at ${vars.os.main.machine.cpu.frequency}MHz`,
                     memory:string = `${asterisk + vars.text.cyan}Memory${vars.text.none} - ${vars.os.main.machine.memory.total.bytes()} at ${vars.os.main.machine.memory.speed}, ${vars.os.main.machine.memory.free.bytes()} free`;
                 let index_trial:number = 0,
+                    error_count:number = 0,
                     len_trial:number = trials[0].length,
                     primary_time:string = "";
                 if (flags.primary === true) {
@@ -785,7 +800,9 @@ const test_performance = function test_performance():void {
                         os
                     ]);
                     if (flags.primary === true) {
+                        error_output.push("<h4>Errors</h4><ul>");
                         html_output.push("<ul>");
+                        html_output.push(`<li><strong>Start Time</strong> <span>${Date.now().dateTime(true, new Date().getTimezoneOffset() / 60)}</span></li>`);
                         if (flags.both === true) {
                             html_output.push(`<li><strong>Runtime</strong> <span>bun ${versions.bun}</span></li>`);
                             html_output.push(`<li><strong>Runtime</strong> <span>node ${versions.node}</span></li>`);
@@ -809,12 +826,12 @@ const test_performance = function test_performance():void {
                         html_output.push("</ul>");
                         html_output.push("<table><thead><tr>");
                         if (flags.both === true || vars.environment.runtime === "bun") {
-                            html_output.push("<th>Bun Time (seconds)");
-                            html_output.push("<th>Bun Memory (bytes)");
+                            html_output.push("<th>Bun Time (seconds)</th>");
+                            html_output.push("<th>Bun Memory (bytes)</th>");
                         }
                         if (flags.both === true || vars.environment.runtime === "node") {
-                            html_output.push("<th>Node Time (seconds)");
-                            html_output.push("<th>Node Memory (bytes)");
+                            html_output.push("<th>Node Time (seconds)</th>");
+                            html_output.push("<th>Node Memory (bytes)</th>");
                         }
                         html_output.push("<th>Test Type</th>");
                         html_output.push("<th>Message Quantity</th>");

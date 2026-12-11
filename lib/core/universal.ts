@@ -123,7 +123,7 @@ const utilities:core_module_universal = {
             : arr.join("");
     },
     // dateTime
-    // data === true && timezone_offset        -> "22 SEP 2026, 13:43:05.669L (18:43:05.669Z)"
+    // date === true && timezone_offset        -> "22 SEP 2026, 13:43:05.669L (18:43:05.669Z)"
     // date === true && timezone_offset isNaN  -> "22 SEP 2026, 13:38:29.620"
     // date === false && timezone_offset       -> 13:43:05.669L (18:43:05.669Z)
     // date === false && timezone_offset isNaN -> 13:38:29.620
