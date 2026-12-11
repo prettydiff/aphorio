@@ -5,7 +5,9 @@ import vars from "../core/vars.ts";
 
 const clock = function services_clock():void {
     const now:number = Date.now(),
-        mem:number = node.os.freemem() / 10,
+        mem:number = (vars.options.mode === "server")
+            ? node.os.freemem() / 10
+            : node.os.freemem(),
         payload:services_status_clock = {
             time_local: now,
             time_zulu: (now + (new Date().getTimezoneOffset() * 60000))

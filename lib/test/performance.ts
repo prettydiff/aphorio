@@ -629,7 +629,33 @@ const test_performance = function test_performance():void {
                         // test complete, with unexpected result
                         } else {
                             log.shell([output.summary]);
-                            html_output.push(`<tr><td class="error" colspan="${span}">Error - ${output.summary}</td></tr>`);
+                            if (flags.primary === true) {
+                                if (flags.both === true) {
+                                    if (vars.environment.runtime === "bun") {
+                                        // 1 - bun average time in seconds
+                                        html_output.push(`    <td class="error" data-error="${output.summary}">Error</td>`);
+                                        // 2 - bun total memory consumed
+                                        html_output.push("    <td class=\"error\">Error</td>");
+                                        // 1a - node average time in seconds
+                                        html_output.push("<td></td>");
+                                        // 2a - node total memory consumed
+                                        html_output.push("<td></td>");
+                                    } else {
+                                        // 1 - bun average time in seconds
+                                        html_output.push("<td></td>");
+                                        // 2 - bun total memory consumed
+                                        html_output.push("<td></td>");
+                                        // 1a - node average time in seconds
+                                        html_output.push(`    <td class="error" data-error="${output.summary}">Error</td>`);
+                                        // 2a - node total memory consumed
+                                        html_output.push("    <td class=\"error\"<>Error</td>");
+                                    }
+                                } else {
+                                    html_output.push(`<tr><td class="error" colspan="${span}">Error - ${output.summary}</td></tr>`);
+                                }
+                            } else {
+                                secondary_output.push([`Error - ${output.summary}`, ""]);
+                            }
                         }
                         // more trials in the given trial group
                         if (index_trial < len_trial) {
@@ -689,8 +715,13 @@ const test_performance = function test_performance():void {
                                                 index_secondary:number = 0;
                                             do {
                                                 if (html_output[index_html] === "<td></td>") {
-                                                    html_output[index_html] = `    <td>${output_secondary[index_secondary][0]}</td>`;
-                                                    html_output[index_html + 1] = `    <td>${output_secondary[index_secondary][1]}</td>`;
+                                                    if (output_secondary[index_secondary][1] === "") {
+                                                        html_output[index_html] = `    <td class="error" data-error="${output_secondary[index_secondary][0]}">Error</td>`;
+                                                        html_output[index_html + 1] = "    <td class=\"error\">Error</td>";
+                                                    } else {
+                                                        html_output[index_html] = `    <td>${output_secondary[index_secondary][0]}</td>`;
+                                                        html_output[index_html + 1] = `    <td>${output_secondary[index_secondary][1]}</td>`;
+                                                    }
                                                     index_html = index_html + 1;
                                                     index_secondary = index_secondary + 1;
                                                 }
