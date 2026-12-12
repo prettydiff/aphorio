@@ -209,13 +209,15 @@ const performance = function utilities_performance(input:services_test_performan
                                         this.removeAllListeners("end");
                                         this.removeAllListeners("ready");
                                         this.destroy();
-                                        if (error === undefined) {
-                                            times("Socket ended before test completed.", 0, true);
-                                        } else if (typeof socket_test.userAgent === "string" && socket_test.userAgent.length > 0) {
-                                            times(socket_test.userAgent, 0, true);
-                                        } else {
-                                            times(error.message, 0, true);
-                                        }
+                                        setTimeout(function utilities_testPerformance_testWebsocket_hash_create_end_delay():void {
+                                            if (error === undefined) {
+                                                times("Socket ended before test completed.", 0, true);
+                                            } else if (typeof socket_test.userAgent === "string" && socket_test.userAgent.length > 0) {
+                                                times(socket_test.userAgent, 0, true);
+                                            } else {
+                                                times(error.message, 0, true);
+                                            }
+                                        }, 5000);
                                     },
                                     batch:boolean = (vars.environment.runtime === "bun" || input.quantity_transmit > 5e6),
                                     send_batch = function utilities_testPerformance_testWebsocket_hash_create_sendBatch():void {

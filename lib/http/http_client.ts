@@ -40,8 +40,11 @@ const http_client = function http_client(config:transmit_http_client):websocket_
             });
         });
         if (config.timeout > 0) {
-            socket.on("timeout", function http_client_ready_timeout():void {
+            socket.on("timeout", function http_client_ready_timeout(this:websocket_client):void {
+                const error:node_error = new Error();
+                error.message = "HTTP socket timeout.";
                 socket.destroy();
+                config.callback_error(this, error);
             });
         }
         socket.addresses = get_address(socket);
