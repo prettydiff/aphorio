@@ -200,13 +200,9 @@ const socket_extension = function transmit_socketExtension(config:config_socket_
 
                 log.application(payload_log);
                 socket.common.fragments = null;
-                if (socket.websocket !== null) {
-                    socket.websocket.handler = null;
-                    socket.websocket.ping = null;
-                    socket.websocket.pong = null;
-                    socket.websocket.queue = null;
-                    socket.websocket.queue_callback = null;
-                }
+                socket.common.proxy = null;
+                socket.http = null;
+                socket.websocket = null
                 socket.removeAllListeners("close");
                 socket.removeAllListeners("data");
                 socket.removeAllListeners("end");

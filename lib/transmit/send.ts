@@ -26,15 +26,6 @@ const send = function transmit_send(body:Buffer|socket_data|string, socket:socke
                     }
                 }
             };
-            
-            // prevent large jobs from crashing the application
-            if (socket.websocket.queue_size > vars.environment.writable || dataPackage.byteLength > vars.environment.writable) {
-                if (vars.options.mode === "test-performance") {
-                    socket.common.userAgent = `Data queued for transfer (${socket.websocket.queue_size.commas()} bytes) exceeds the maximum authorized memory space: ${vars.environment.writable.commas()} bytes.`;
-                }
-                socket.destroy();
-                return;
-            }
             if (socket.writable === false) {
                 return;
             }
@@ -144,6 +135,14 @@ const send = function transmit_send(body:Buffer|socket_data|string, socket:socke
             }
             first = false;
             socket.websocket.queue_size = socket.websocket.queue_size + frameHeader.byteLength + frameBody.byteLength;
+            // prevent large jobs from crashing the application
+            if (socket.websocket.queue_size > vars.environment.writable || dataPackage.byteLength > vars.environment.writable) {
+                if (vars.options.mode === "test-performance") {
+                    socket.common.userAgent = `Data queued for transfer (${socket.websocket.queue_size.commas()} bytes) exceeds the maximum authorized memory space: ${vars.environment.writable.commas()} bytes.`;
+                }
+                socket.destroy();
+                return;
+            }
             socket.websocket.queue.push([frameHeader, frameBody]);
         } while (finish === false);
         if (socket.common.status === "open") {

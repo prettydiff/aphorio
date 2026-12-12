@@ -127,7 +127,7 @@ const test_performance = function test_performance():void {
                             }
                         // test complete, with unexpected result
                         } else {
-                            log.shell([`${asterisk} ${output.summary}`]);
+                            log.shell([`${asterisk} Error - ${output.summary}`]);
                             if (flags.primary === true) {
                                 if (flags.both === true) {
                                     error_count = error_count + 1;

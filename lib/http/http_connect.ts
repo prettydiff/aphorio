@@ -20,7 +20,7 @@ const http_connect:type_http_action = function http_connect(config:config_http, 
             "}"
         ];
         headers[3] = headers[3] + Buffer.from([headers[6], headers[7], headers[8], headers[9]].join("\r\n")).byteLength;
-        http_write(socket, headers.join("\r\n"), true);
+        http_write(socket, headers.join("\r\n"));
         socket.write(headers.join("\r\n"));
     } else {
         create_socket({

@@ -11,7 +11,7 @@ const http_options = function http_trace(config:config_http, socket:socket):void
             "content-type: message/http",
             ""
         ];
-    http_write(socket, output.join("\r\n"), true);
+    http_write(socket, output.join("\r\n"));
 };
 
 export default http_options;

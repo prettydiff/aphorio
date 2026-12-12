@@ -125,38 +125,39 @@ const performance = function utilities_performance(input:services_test_performan
                         "",
                         ""
                     ].join("\r\n") + input.body);
-                }());
-            http_client({
-                callback_error: function utilities_testPerformance_testHTTP_error(socket:socket, error:node_error):void {
-                    socket.destroy();
-                    times(error.message, message.byteLength, true);
-                },
-                callback_response: function utilities_testPerformance_testHTTP_data(socket:socket, response:Buffer):void {
-                    index_http = index_http + 1;
-                    if (index_http < input.quantity_transmit) {
-                        socket.write(message);
-                    } else {
+                }()),
+                config:transmit_http_client = {
+                    callback_error: function utilities_testPerformance_testHTTP_error(socket:socket, error:node_error):void {
                         socket.destroy();
-                        const mem:os_node_memoryUsage = process.memoryUsage();
-                        memory[memory.length - 1][1] = mem.external + mem.heapUsed + mem.rss;
-                        test_time[test_time.length - 1][2] = process.hrtime.bigint();
-                        index_http = 0;
-                        index_test = index_test + 1;
-                        if (index_test < input.quantity_tests) {
-                            setTimeout(test_type, test_delay);
+                        times(error.message, message.byteLength, true);
+                    },
+                    callback_response: function utilities_testPerformance_testHTTP_data(socket:socket, response:Buffer):void {
+                        index_http = index_http + 1;
+                        if (index_http < input.quantity_transmit) {
+                            socket.write(message);
                         } else {
-                            output.message_size = response.byteLength + 4;
-                            times("Test complete.", message.byteLength, false);
+                            socket.destroy();
+                            const mem:os_node_memoryUsage = process.memoryUsage();
+                            memory[memory.length - 1][1] = mem.external + mem.heapUsed + mem.rss;
+                            test_time[test_time.length - 1][2] = process.hrtime.bigint();
+                            index_http = 0;
+                            index_test = index_test + 1;
+                            if (index_test < input.quantity_tests) {
+                                setTimeout(test_type, test_delay);
+                            } else {
+                                output.message_size = response.byteLength + 4;
+                                times("Test complete.", message.byteLength, false);
+                            }
                         }
-                    }
-                },
-                encryption: input.encryption,
-                host: input.location,
-                message: message,
-                port: input.port,
-                timeout: timeout,
-                type: "test-performance"
-            });
+                    },
+                    encryption: input.encryption,
+                    host: input.location,
+                    message: message,
+                    port: input.port,
+                    timeout: timeout,
+                    type: "test-performance"
+                };
+            http_client(config);
         },
         test_websocket = function utilities_testPerformance_testWebSocket():void {
             hash({
@@ -202,12 +203,6 @@ const performance = function utilities_performance(input:services_test_performan
                                 }
                             } else {
                                 const end = function utilities_testPerformance_testWebsocket_hash_create_end(this:socket, error:node_error):void {
-                                        this.removeAllListeners("close");
-                                        this.removeAllListeners("connect");
-                                        this.removeAllListeners("data");
-                                        this.removeAllListeners("drain");
-                                        this.removeAllListeners("end");
-                                        this.removeAllListeners("ready");
                                         this.destroy();
                                         setTimeout(function utilities_testPerformance_testWebsocket_hash_create_end_delay():void {
                                             if (error === undefined) {

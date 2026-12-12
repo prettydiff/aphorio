@@ -19,7 +19,7 @@ const http_redirect = function http_redirect(config:config_http, scheme:string, 
         "moved",
         "",
         ""
-    ].join("\r\n"), true);
+    ].join("\r\n"));
 };
 
 export default http_redirect;

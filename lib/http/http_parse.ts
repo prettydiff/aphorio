@@ -46,7 +46,7 @@ const http_parse = function http_parse(server_id:string, port:number, data:Buffe
             resource_absolute: "",
             resource_size: 0,
             resource_type: "other",
-            timeout: 10000,
+            timeout: 2000,
             user_agent: "",
             websocket_key: "",
             websocket_nonce: "",

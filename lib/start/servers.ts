@@ -88,10 +88,14 @@ const servers = function start_servers(start_prerequisites:() => void, process_p
                             });
                         }
                     };
-                let index_int:number = keys_int.length,
+                let index_int:number = (vars.options.mode === "test-performance")
+                        ? 1
+                        : keys_int.length,
                     index_srv:number = (config === null)
                         ? 0
-                        : keys_srv.length,
+                        : (vars.options.mode === "test-performance")
+                            ? 1
+                            : keys_srv.length,
                     server:supplemental_server_config = null;
                 if (config !== null) {
                     if (typeof config.notes === "string") {

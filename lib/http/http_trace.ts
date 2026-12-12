@@ -15,7 +15,7 @@ const http_trace = function http_trace(config:config_http, socket:socket):void {
             `accept: ${config.accept}`
         ];
     output[1] = output[1] + output.slice(output.length - 4).join("\r\n").length;
-    http_write(socket, output.join("\r\n"), true);
+    http_write(socket, output.join("\r\n"));
 };
 
 export default http_trace;

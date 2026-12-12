@@ -111,7 +111,7 @@ const http_get:type_http_action = function http_get(config:config_http, socket:s
                 script: null,
                 status: 404,
                 template: true
-            }), true);
+            }));
         },
         directory_item = function http_get_stat_statTest_directoryItem():void {
             const indexFile:string = `${config.resource_absolute.replace(/(\\|\/)$/, "") + vars.path.sep}index.html`;
@@ -166,7 +166,7 @@ const http_get:type_http_action = function http_get(config:config_http, socket:s
                             status: 200,
                             template: true,
                             script: file_list
-                        }), true);
+                        }));
                     };
                     directory({
                         callback: callback,
@@ -194,7 +194,7 @@ const http_get:type_http_action = function http_get(config:config_http, socket:s
                     ""
                 ];
                 if (config.method.toLowerCase() === "head") {
-                    http_write(socket, headerText.join("\r\n"), true);
+                    http_write(socket, headerText.join("\r\n"));
                 } else {
                     let stream:node_fs_ReadStream = null;
                     const status:string = (function http_get_stat_statTest_fileItem_partial():string {
@@ -228,14 +228,14 @@ const http_get:type_http_action = function http_get(config:config_http, socket:s
                         return "HTTP/1.1 206";
                     }());
                     headerText[0] = status;
-                    http_write(socket, headerText.join("\r\n"), false);
+                    http_write(socket, headerText.join("\r\n"));
                     if (stream !== null) {
                         stream.on("close", function http_get_stat_statTest_fileItem_close():void {
-                            http_write(socket, "\r\n0\r\n\r\n", true);
+                            http_write(socket, "\r\n0\r\n\r\n");
                         });
                         stream.on("data", function http_get_stat_statTest_fileItem_data(chunk:Buffer|string):void {
-                            http_write(socket, `\r\n${Buffer.byteLength(chunk).toString(16)}\r\n`, false);
-                            http_write(socket, chunk, false);
+                            http_write(socket, `\r\n${Buffer.byteLength(chunk).toString(16)}\r\n`);
+                            http_write(socket, chunk);
                         });
                     }
                 }
@@ -313,9 +313,9 @@ const http_get:type_http_action = function http_get(config:config_http, socket:s
                 ""
             ];
             if (config.method.toLowerCase() === "get") {
-                http_write(socket, headers.join("\r\n") + vars.environment.dashboard_page, true);
+                http_write(socket, headers.join("\r\n") + vars.environment.dashboard_page);
             } else if (config.method.toLowerCase() === "head") {
-                http_write(socket, headers.join("\r\n"), true);
+                http_write(socket, headers.join("\r\n"));
             }
             return;
         }
@@ -327,7 +327,7 @@ const http_get:type_http_action = function http_get(config:config_http, socket:s
             "accept-ranges: bytes",
             "",
             ""
-        ].join("\r\n"), true);
+        ].join("\r\n"));
     } else {
         if (config.resource_type === "file") {
             fileItem();
