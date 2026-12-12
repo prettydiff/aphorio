@@ -97,7 +97,7 @@ interface core_message_inspection {
     measure_size: number;
     measure_time: number;
     service: string;
-    socket: websocket_client;
+    socket: socket;
     spawn: core_module_spawn;
     stdout: (out:Buffer) => void;
     throttle_size: number;
@@ -109,7 +109,7 @@ interface core_module_demo {
     clock: (time:number, id:string, callback:(time_string:string) => void) => void;
     clock_self: () => void;
     instances: store_demo;
-    kill: (id:string, socket:websocket_client) => void;
+    kill: (id:string, socket:socket) => void;
     service: type_receiver;
 }
 
@@ -120,7 +120,7 @@ interface core_module_docker {
     resize: type_receiver;
     shell: shell_pty;
     shell_start: () => void;
-    variables: (variables:store_string, socket:websocket_client) => void;
+    variables: (variables:store_string, socket:socket) => void;
 }
 
 interface core_module_file {
@@ -150,7 +150,7 @@ interface core_module_peer {
 }
 
 interface core_module_remoteShell {
-    init: (socket:websocket_client) => void;
+    init: (socket:socket) => void;
     prompt: string;
     receiver: (data:Buffer) => void;
 }
@@ -357,8 +357,8 @@ interface core_vars_data_server {
     };
     // storage of application managed tcp sockets
     sockets_tcp: {
-        open: websocket_client[];
-        secure: websocket_client[];
+        open: socket[];
+        secure: socket[];
     };
 }
 

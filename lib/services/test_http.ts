@@ -58,7 +58,7 @@ const test_http = function services_testHTTP(socket_data:socket_data, transmit:t
         }
         if (error_message === "") {
             http_client({
-                callback_error: function services_testHTTP_error(socket:websocket_client, error:node_error):void {
+                callback_error: function services_testHTTP_error(socket:socket, error:node_error):void {
                     socket.destroy();
                     send({
                         data: {
@@ -70,9 +70,9 @@ const test_http = function services_testHTTP(socket_data:socket_data, transmit:t
                             uri: null
                         },
                         service: "services_test_http"
-                    }, transmit.socket as websocket_client, 3);
+                    }, transmit.socket as socket, 3);
                 },
-                callback_response: function services_testHTTP_response(socket:websocket_client, response:Buffer, meta:config_http_request_output):void {
+                callback_response: function services_testHTTP_response(socket:socket, response:Buffer, meta:config_http_request_output):void {
                     const header_index:number = response.indexOf("\r\n\r\n"),
                         body:Buffer = response.subarray(header_index + 4),
                         headers: Buffer = response.subarray(0, header_index),
@@ -128,7 +128,7 @@ const test_http = function services_testHTTP(socket_data:socket_data, transmit:t
                                 : urlOutput()
                         },
                         service: "services_test_http"
-                    }, transmit.socket as websocket_client, 3);
+                    }, transmit.socket as socket, 3);
                 },
                 encryption: data.encryption,
                 host: host,
@@ -148,7 +148,7 @@ const test_http = function services_testHTTP(socket_data:socket_data, transmit:t
                     uri: ""
                 },
                 service: "services_test_http"
-            }, transmit.socket as websocket_client, 3);
+            }, transmit.socket as socket, 3);
         }
     }
 };

@@ -4,7 +4,7 @@ import node from "../core/node.ts";
 import send from "./send.ts";
 import vars from "../core/vars.ts";
 
-const receiver = function transmit_receiver(this:websocket_client, buf:Buffer):void {
+const receiver = function transmit_receiver(this:socket, buf:Buffer):void {
     //    RFC 6455, 5.2.  Base Framing Protocol
     //     0                   1                   2                   3
     //     0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
@@ -25,7 +25,7 @@ const receiver = function transmit_receiver(this:websocket_client, buf:Buffer):v
     //    |                     Payload Data continued ...                |
     //    +---------------------------------------------------------------+
 
-    const socket:websocket_client = this as websocket_client,
+    const socket:socket = this as socket,
         maximum = function transmit_receiver_maximum(size:number):boolean {
             if (max_fired === true) {
                 return true;
@@ -78,7 +78,7 @@ const receiver = function transmit_receiver(this:websocket_client, buf:Buffer):v
                 rsv1: (bits0.charAt(1) === "1"),
                 rsv2: (bits0.charAt(2) === "1"),
                 rsv3: (bits0.charAt(3) === "1"),
-                size_buffer: socket.size_buffer,
+                size_buffer: socket.websocket.size_buffer,
                 size_fragment: 0,
                 startByte: startByte
             };
@@ -122,39 +122,39 @@ const receiver = function transmit_receiver(this:websocket_client, buf:Buffer):v
                 const buffer_instance:Buffer = (function transmit_receiver_evaluation_payload_bufferInstance():Buffer {
                     if (recursion === false) {
                         // 1. add the latest data to the existing buffer of socket data
-                        socket.buffer.push(buf);
-                        socket.size_buffer = socket.size_buffer + buf.byteLength;
-                        if (socket.frame !== null && socket.size_buffer < socket.frame.extended + socket.frame.startByte) {
+                        socket.websocket.buffer.push(buf);
+                        socket.websocket.size_buffer = socket.websocket.size_buffer + buf.byteLength;
+                        if (socket.websocket.frame !== null && socket.websocket.size_buffer < socket.websocket.frame.extended + socket.websocket.frame.startByte) {
                             recursion = false;
                             return null;
                         }
 
                         // 2. evaluate the frame header if one is not stored
-                        const buffer_payload:Buffer = Buffer.concat(socket.buffer);
-                        if (socket.frame === null) {
+                        const buffer_payload:Buffer = Buffer.concat(socket.websocket.buffer);
+                        if (socket.websocket.frame === null) {
                             const frame_instance:websocket_frame = frame_reader(buffer_payload);
                             if (frame_instance === null) {
                                 return null;
                             }
-                            socket.frame = frame_instance;
-                            socket.frame.size_fragment = buf.length;
+                            socket.websocket.frame = frame_instance;
+                            socket.websocket.frame.size_fragment = buf.length;
                         }
                         return buffer_payload;
                     }
-                    if (socket.buffer.length === 1) {
-                        return socket.buffer[0];
+                    if (socket.websocket.buffer.length === 1) {
+                        return socket.websocket.buffer[0];
                     }
-                    return Buffer.concat(socket.buffer);
+                    return Buffer.concat(socket.websocket.buffer);
                 }());
 
                 // 3. exit when the current buffer is smaller than the frame size
-                if (buffer_instance === null || socket.size_buffer < socket.frame.extended + socket.frame.startByte) {
+                if (buffer_instance === null || socket.websocket.size_buffer < socket.websocket.frame.extended + socket.websocket.frame.startByte) {
                     recursion = false;
                     return null;
                 }
 
                 // 4. externalize the current frame data
-                frame = socket.frame;
+                frame = socket.websocket.frame;
 
                 // 5. unmask the complete frame
                 fragment = unmask(buffer_instance.subarray(frame.startByte, frame.startByte + frame.extended), frame.maskKey);
@@ -163,37 +163,37 @@ const receiver = function transmit_receiver(this:websocket_client, buf:Buffer):v
                 // data messages can comprise multiple frames that must come in order without intermixing
                 // control messages are single frames and can be intermixed between frames of a single data message
                 if (frame.opcode < 8) {
-                    socket.fragments.push(fragment);
-                    socket.size_fragments = socket.size_fragments + fragment.byteLength;
-                    if (maximum(socket.size_fragments) === true) {
+                    socket.common.fragments.push(fragment);
+                    socket.websocket.size_fragments = socket.websocket.size_fragments + fragment.byteLength;
+                    if (maximum(socket.websocket.size_fragments) === true) {
                         recursion = false;
                         return null;
                     }
                 }
 
                 // 7. remove the frame data from the socket's buffer
-                socket.buffer = [buffer_instance.subarray(frame.startByte + frame.extended)];
-                socket.size_buffer = socket.buffer[0].byteLength;
+                socket.websocket.buffer = [buffer_instance.subarray(frame.startByte + frame.extended)];
+                socket.websocket.size_buffer = socket.websocket.buffer[0].byteLength;
 
                 // 8. evaluate the next frame header from the remaining buffer data, if any, to determine needs for recursion
-                socket.frame = (socket.size_buffer < 2)
+                socket.websocket.frame = (socket.websocket.size_buffer < 2)
                     ? null
-                    : frame_reader(socket.buffer[0]);
-                recursion = (socket.frame !== null);
+                    : frame_reader(socket.websocket.buffer[0]);
+                recursion = (socket.websocket.frame !== null);
                 if (recursion === true) {
-                    socket.frame.size_fragment = 0;
+                    socket.websocket.frame.size_fragment = 0;
                 }
 
                 // 9. if the the current frame header has the fin bit then build the payload from the "fragments" array and clear that array
                 if (frame.fin === true) {
                     const output:Buffer = (frame.opcode < 8)
-                        ? (socket.fragments.length === 1)
-                            ? socket.fragments[0]
-                            : Buffer.concat(socket.fragments)
+                        ? (socket.common.fragments.length === 1)
+                            ? socket.common.fragments[0]
+                            : Buffer.concat(socket.common.fragments)
                         : fragment;
                     if (frame.opcode < 8) {
-                        socket.fragments = [];
-                        socket.size_fragments = 0;
+                        socket.common.fragments = [];
+                        socket.websocket.size_fragments = 0;
                     }
                     return output;
                 }
@@ -219,24 +219,24 @@ const receiver = function transmit_receiver(this:websocket_client, buf:Buffer):v
             } else if (frame.opcode === 10) {
                 // pong
                 const payloadString:string = payload.toString(),
-                    pong:websocket_pong = socket.pong[payloadString],
+                    pong:websocket_pong = socket.websocket.pong[payloadString],
                     time:bigint = process.hrtime.bigint();
                 if (pong !== undefined) {
                     if (time < pong.start + pong.ttl) {
                         clearTimeout(pong.timeOut);
                         pong.callback(null, time - pong.start);
                     }
-                    delete socket.pong[payloadString];
+                    delete socket.websocket.pong[payloadString];
                 }
             } else {
-                socket.handler(socket, payload, frame);
+                socket.websocket.handler(socket, payload, frame);
                 if (vars.options.mode === "server") {
                     message_inspection.send({
                         count: 0,
                         direction: "in",
                         maximum_size: 0,
                         message: new node.stringDecoder.StringDecoder("utf8").end(payload),
-                        service: socket.server_hash,
+                        service: socket.common.server_hash,
                         throttle_size: 0,
                         throttle_time: 0,
                         type: "web-server"

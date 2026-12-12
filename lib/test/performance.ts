@@ -69,7 +69,7 @@ const test_performance = function test_performance():void {
                         return value;
                     },
                     callback = function test_performance_begin_callback(output:services_test_performance_output):void {
-                        const word_send:string = trials[index_trial][index][0].measure,
+                        const word_send:string = trials[index][index_trial][0].measure,
                             pad = function test_performance_begin_callback_pad(input:string, size:number, direction:"left"|"right"):string {
                                 if (input.length < size) {
                                     do {

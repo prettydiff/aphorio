@@ -266,7 +266,7 @@ const docker:core_module_docker = {
         }
     },
     receive: function services_docker_receive(socket_data:socket_data, transmit:transmit_socket):void {
-        const socket:websocket_client = transmit.socket as websocket_client;
+        const socket:socket = transmit.socket as socket;
         if (vars.options.mode === "demo") {
             return;
         }
@@ -397,7 +397,7 @@ const docker:core_module_docker = {
             docker.shell.onExit(close);
         }
     },
-    variables: function services_docker_variables(variables:store_string, socket:websocket_client):void {
+    variables: function services_docker_variables(variables:store_string, socket:socket):void {
         if (vars.options.mode === "demo") {
             return;
         }

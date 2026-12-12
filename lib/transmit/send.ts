@@ -2,35 +2,35 @@
 import message_inspection from "../services/message_inspection.ts";
 import vars from "../core/vars.ts";
 
-const send = function transmit_send(body:Buffer|socket_data|string, socket:websocket_client, opcode:0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15):void {
-    if (socket === undefined || socket === null || socket.writable === false) {
+const send = function transmit_send(body:Buffer|socket_data|string, socket:socket, opcode:0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15):void {
+    if (socket === undefined || socket === null || socket.writable === false || socket.common === undefined || socket.common.type_primary !== "ws") {
         return;
     }
     const writeFrame = function transmit_send_writeFrame():void {
             const writeCallback = function transmit_send_writeFrame_writeCallback():void {
-                socket.queue_size = socket.queue_size - (socket.queue[socket.queue_index][0].byteLength + socket.queue[socket.queue_index][1].byteLength);
-                socket.queue[socket.queue_index] = null;
-                socket.queue_index = socket.queue_index + 1;
-                if (socket.queue_index > 10000) {
-                    socket.queue.splice(0, socket.queue_index);
-                    socket.queue_index = 0;
+                socket.websocket.queue_size = socket.websocket.queue_size - (socket.websocket.queue[socket.websocket.queue_index][0].byteLength + socket.websocket.queue[socket.websocket.queue_index][1].byteLength);
+                socket.websocket.queue[socket.websocket.queue_index] = null;
+                socket.websocket.queue_index = socket.websocket.queue_index + 1;
+                if (socket.websocket.queue_index > 10000) {
+                    socket.websocket.queue.splice(0, socket.websocket.queue_index);
+                    socket.websocket.queue_index = 0;
                 }
-                if (socket.queue.length > socket.queue_index) {
+                if (socket.websocket.queue.length > socket.websocket.queue_index) {
                     transmit_send_writeFrame();
                 } else {
-                    socket.queue = [];
-                    socket.queue_index = 0;
-                    socket.status = "open";
-                    if (socket.queue_callback !== null && socket.queue_callback !== undefined) {
-                        socket.queue_callback();
+                    socket.websocket.queue = [];
+                    socket.websocket.queue_index = 0;
+                    socket.common.status = "open";
+                    if (socket.websocket.queue_callback !== null && socket.websocket.queue_callback !== undefined) {
+                        socket.websocket.queue_callback();
                     }
                 }
             };
             
             // prevent large jobs from crashing the application
-            if (socket.queue_size > vars.environment.writable || dataPackage.byteLength > vars.environment.writable) {
+            if (socket.websocket.queue_size > vars.environment.writable || dataPackage.byteLength > vars.environment.writable) {
                 if (vars.options.mode === "test-performance") {
-                    socket.userAgent = `Data queued for transfer (${socket.queue_size.commas()} bytes) exceeds the maximum authorized memory space: ${vars.environment.writable.commas()} bytes.`;
+                    socket.common.userAgent = `Data queued for transfer (${socket.websocket.queue_size.commas()} bytes) exceeds the maximum authorized memory space: ${vars.environment.writable.commas()} bytes.`;
                 }
                 socket.destroy();
                 return;
@@ -38,11 +38,11 @@ const send = function transmit_send(body:Buffer|socket_data|string, socket:webso
             if (socket.writable === false) {
                 return;
             }
-            if (socket.status === "open") {
-                socket.status = "pending";
+            if (socket.common.status === "open") {
+                socket.common.status = "pending";
             }
-            if (socket.write(Buffer.concat(socket.queue[socket.queue_index])) === true) {
-                if (socket.queue_index % 100 === 0) {
+            if (socket.write(Buffer.concat(socket.websocket.queue[socket.websocket.queue_index])) === true) {
+                if (socket.websocket.queue_index % 100 === 0) {
                     process.nextTick(writeCallback);
                 } else {
                     writeCallback()
@@ -61,8 +61,8 @@ const send = function transmit_send(body:Buffer|socket_data|string, socket:webso
     let dataPackage:Buffer = (isBuffer === true)
         ? body as Buffer
         : Buffer.from(stringBody);
-    if (typeof socket.segmentation !== "number") {
-        socket.segmentation = 16382;
+    if (typeof socket.websocket.segmentation !== "number") {
+        socket.websocket.segmentation = 16382;
     }
     if (vars.options.mode === "server" && (opcode !== 3 || (opcode === 3 && socketData.service !== "services_message_inspection"))) {
         message_inspection.send({
@@ -74,7 +74,7 @@ const send = function transmit_send(body:Buffer|socket_data|string, socket:webso
                 : (Buffer.isBuffer(body) === true)
                     ? body.toString()
                     : JSON.stringify(body),
-            service: socket.server_hash,
+            service: socket.common.server_hash,
             throttle_size: 0,
             throttle_time: 0,
             type: "web-server"
@@ -116,12 +116,12 @@ const send = function transmit_send(body:Buffer|socket_data|string, socket:webso
             frameHeader:Buffer = null,
             size:number = 0;
         do {
-            if (socket.segmentation < 1 || dataPackage.byteLength < socket.segmentation + 1) {
+            if (socket.websocket.segmentation < 1 || dataPackage.byteLength < socket.websocket.segmentation + 1) {
                 finish = true;
                 frameBody = dataPackage;
             } else {
-                frameBody = dataPackage.subarray(0, socket.segmentation);
-                dataPackage = dataPackage.subarray(socket.segmentation);
+                frameBody = dataPackage.subarray(0, socket.websocket.segmentation);
+                dataPackage = dataPackage.subarray(socket.websocket.segmentation);
             }
             size = frameBody.byteLength;
             frameHeader = (size < 126)
@@ -143,10 +143,10 @@ const send = function transmit_send(body:Buffer|socket_data|string, socket:webso
                 }
             }
             first = false;
-            socket.queue_size = socket.queue_size + frameHeader.byteLength + frameBody.byteLength;
-            socket.queue.push([frameHeader, frameBody]);
+            socket.websocket.queue_size = socket.websocket.queue_size + frameHeader.byteLength + frameBody.byteLength;
+            socket.websocket.queue.push([frameHeader, frameBody]);
         } while (finish === false);
-        if (socket.status === "open") {
+        if (socket.common.status === "open") {
             writeFrame();
         }
     } else if (opcode === 8 || opcode === 9 || opcode === 10 || opcode === 11 || opcode === 12 || opcode === 13 || opcode === 14 || opcode === 15) {
@@ -155,15 +155,15 @@ const send = function transmit_send(body:Buffer|socket_data|string, socket:webso
         frameHeader[0] = 128 + opcode;
         frameHeader[1] = frameBody.byteLength;
         if (opcode === 8) {
-            socket.queue = [[frameHeader, frameBody]];
-            socket.queue_index = 0;
-            socket.status = "closed";
+            socket.websocket.queue = [[frameHeader, frameBody]];
+            socket.websocket.queue_index = 0;
+            socket.common.status = "closed";
             writeFrame();
         } else {
-            socket.queue.splice((socket.status === "open")
-                ? socket.queue_index
-                : socket.queue_index + 1, 0, [frameHeader, frameBody]);
-            if (socket.status === "open") {
+            socket.websocket.queue.splice((socket.common.status === "open")
+                ? socket.websocket.queue_index
+                : socket.websocket.queue_index + 1, 0, [frameHeader, frameBody]);
+            if (socket.common.status === "open") {
                 writeFrame();
             }
         }

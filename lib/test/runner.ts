@@ -237,7 +237,7 @@ const test_runner:test_runner = {
                 ],
                 assertions:test_assert[] = [];
             http_client({
-                callback_error: function test_runner_executionProxy_error(socket:websocket_client, error:node_error):void {
+                callback_error: function test_runner_executionProxy_error(socket:socket, error:node_error):void {
                     assertions.push({
                         assessment: "",
                         error: error,
@@ -250,7 +250,7 @@ const test_runner:test_runner = {
                     test_runner.logger(assertions);
                     test_runner.tools.next();
                 },
-                callback_response: function test_runner_executionProxy_response(socket:websocket_client, response:Buffer):void {
+                callback_response: function test_runner_executionProxy_response(socket:socket, response:Buffer):void {
                     if (socket.closed === false) {
                         const response_string:string = response.toString().replace(/^\s+/, ""),
                             header_index:number = response_string.indexOf("\r\n\r\n"),
@@ -443,13 +443,24 @@ const test_runner:test_runner = {
         },
         callback: null,
         get_socket: function test_runner_getSocket(callback:() => void):void {
-            if (vars.data_store.server[vars.id.dashboard_server].sockets_tcp.open[0] === undefined || vars.data_store.server[vars.id.dashboard_server].sockets_tcp.open[0].queue === undefined || vars.data_store.server[vars.id.dashboard_server].sockets_tcp.open[0].hash.indexOf("http-") === 0) {
+            const len:number = vars.data_store.server[vars.id.dashboard_server].sockets_tcp.open.length;
+            let index:number = 0;
+            if (len === 0) {
                 setTimeout(function test_runner_getSocket_delay():void {
                     test_runner_getSocket(callback);
                 }, 50);
             } else {
-                test_runner.socket = vars.data_store.server[vars.id.dashboard_server].sockets_tcp.open[0];
-                callback();
+                do {
+                    if (vars.data_store.server[vars.id.dashboard_server].sockets_tcp.open[index].common.type_primary === "ws") {
+                        test_runner.socket = vars.data_store.server[vars.id.dashboard_server].sockets_tcp.open[index];
+                        callback();
+                        return;
+                    }
+                    index = index + 1;
+                } while (index < len);
+                setTimeout(function test_runner_getSocket_delay():void {
+                    test_runner_getSocket(callback);
+                }, 50);
             }
         },
         get_value: function test_runner_getValue(value_actual:type_test_primitive, value_test:type_test_primitive|type_test_primitive[]):type_test_primitive {

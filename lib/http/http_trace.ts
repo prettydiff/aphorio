@@ -1,7 +1,7 @@
 
 import http_write from "./http_write.ts";
 
-const http_trace = function http_trace(config:config_http, socket:websocket_client):void {
+const http_trace = function http_trace(config:config_http, socket:socket):void {
     const output:string[] = [
             "HTTP/1.1 200 OK",
             "content-length: ",

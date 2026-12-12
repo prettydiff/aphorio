@@ -4,16 +4,16 @@ import send from "../transmit/send.ts";
 import vars from "../core/vars.ts";
 
 const websocket_test:websocket_test = {
-    find_socket: function services_websocket_findSocket(direction:"in"|"out", hashString:string):websocket_client {
+    find_socket: function services_websocket_findSocket(direction:"in"|"out", hashString:string):socket {
         const hash:string = (direction === "in")
             ? hashString.replace("websocketTest-", "")
             : `websocketTest-${hashString}`;
-        let sockets:websocket_client[] = vars.data_store.server[vars.id.dashboard_server].sockets_tcp.open,
+        let sockets:socket[] = vars.data_store.server[vars.id.dashboard_server].sockets_tcp.open,
             index:number = sockets.length;
         if (index > 0) {
             do {
                 index = index - 1;
-                if (sockets[index].hash === hash) {
+                if (sockets[index].common.hash === hash) {
                     return sockets[index];
                 }
             } while (index > 0);
@@ -23,14 +23,14 @@ const websocket_test:websocket_test = {
         if (index > 0) {
             do {
                 index = index - 1;
-                if (sockets[index].hash === hash) {
+                if (sockets[index].common.hash === hash) {
                     return sockets[index];
                 }
             } while (index > 0);
         }
         return null;
     },
-    handler_client: function services_websocketTest_handlerClient(socket_test:websocket_client, resultBuffer:Buffer, frame:websocket_frame):void {
+    handler_client: function services_websocketTest_handlerClient(socket_test:socket, resultBuffer:Buffer, frame:websocket_frame):void {
         // from - test-websocket socket
         // to   - dashboard socket
         const decoder:node_stringDecoder_StringDecoder = new node.stringDecoder.StringDecoder("utf8"),
@@ -39,7 +39,7 @@ const websocket_test:websocket_test = {
                 frame: frame,
                 message: result
             },
-            socket_dashboard:websocket_client = websocket_test.find_socket("in", socket_test.hash);
+            socket_dashboard:socket = websocket_test.find_socket("in", socket_test.common.hash);
         if (socket_dashboard !== null) {
             send({
                 data: payload,
@@ -53,10 +53,10 @@ const websocket_test:websocket_test = {
     handshake: function services_websocketTest_handshake(socket_data:socket_data, transmit:transmit_socket):void {
         if (vars.options.mode !== "demo") {
             const data:services_websocket_handshake = socket_data.data as services_websocket_handshake,
-                browser_socket:websocket_client = transmit.socket as websocket_client,
-                socket_id:string = browser_socket.hash,
-                socket_dashboard:websocket_client = transmit.socket as websocket_client,
-                socket_test:websocket_client = websocket_test.find_socket("out", socket_dashboard.hash);
+                browser_socket:socket = transmit.socket as socket,
+                socket_id:string = browser_socket.common.hash,
+                socket_dashboard:socket = transmit.socket as socket,
+                socket_test:socket = websocket_test.find_socket("out", socket_dashboard.common.hash);
             let index:number = data.message.length,
                 host:string = "";
             if (data.message.length === 1 && data.message[0] === "disconnect") {
@@ -73,7 +73,7 @@ const websocket_test:websocket_test = {
                     socket_test.destroy();
                 }
             } else {
-                const callback = function services_websocket_handshake_callback(websocket:websocket_client, error:node_error):void {
+                const callback = function services_websocket_handshake_callback(websocket:socket, error:node_error):void {
                         const message:services_websocket_status = {
                                 connected: (websocket !== null),
                                 encrypted: websocket.encrypted,
@@ -160,12 +160,12 @@ const websocket_test:websocket_test = {
             // from - dashboard socket
             // to   - test-websocket socket
             const data:services_websocket_message = socket_data.data as services_websocket_message,
-                socket_dashboard:websocket_client = transmit.socket as websocket_client,
+                socket_dashboard:socket = transmit.socket as socket,
                 body:Buffer = Buffer.from(data.message),
                 key:Buffer = (data.frame.mask === true)
                     ? Buffer.from(Math.random().toString() + Math.random().toString() + Math.random().toString()).subarray(0, 32)
                     : null,
-                socket_test:websocket_client = websocket_test.find_socket("out", socket_dashboard.hash);
+                socket_test:socket = websocket_test.find_socket("out", socket_dashboard.common.hash);
             let frameHeader:Buffer = null,
                 payload:Buffer = null,
                 headerSize:number = 2;

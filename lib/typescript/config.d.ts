@@ -19,7 +19,7 @@ declare global {
     interface config_dashboardObject {
         path: string;
         search: string;
-        socket: websocket_client;
+        socket: socket;
     }
 
     interface config_directory {
@@ -140,10 +140,10 @@ declare global {
     }
 
     interface config_http_segment {
-        callback: (socket:websocket_client, data:Buffer, meta:config_http_request_output) => void;
+        callback: (socket:socket, data:Buffer, meta:config_http_request_output) => void;
         data :Buffer;
         meta: config_http_request_output;
-        socket: websocket_client;
+        socket: socket;
     }
 
     interface config_log {
@@ -193,7 +193,7 @@ declare global {
         identifier: string;
         port: number;
         server_hash: string;
-        socket: websocket_client;
+        socket: socket;
     }
 
     interface config_proxy_test {
@@ -232,13 +232,13 @@ declare global {
     }
 
     interface config_websocket_create {
-        callback: (socket:websocket_client, error?:node_error) => void;
+        callback: (socket:socket, error?:node_error) => void;
         handler: websocket_message_handler;
         hash: string;
         headers: string[];
         ip: string;
         port: number;
-        proxy: websocket_client;
+        proxy: socket;
         resource: string;
         secure: boolean;
         server: string;
@@ -246,15 +246,15 @@ declare global {
         type: string;
     }
 
-    interface config_websocket_extensions {
-        callback: (socket:websocket_client) => void;
+    interface config_socket_extension {
+        callback: (socket:socket) => void;
         handler: websocket_message_handler;
         identifier: string;
-        proxy: websocket_client;
+        proxy: socket;
         role: "client"|"server";
         server: string;
         single_socket: boolean;
-        socket: websocket_client;
+        socket: socket;
         type_primary: "http" | "ws";
         type_secondary: string;
         userAgent: string;

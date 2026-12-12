@@ -14,7 +14,7 @@ const hashService = function services_hash(socket_data:socket_data, transmit:tra
             send({
                 data: data,
                 service: "services_hash"
-            }, transmit.socket as websocket_client, 3);
+            }, transmit.socket as socket, 3);
         };
     hash({
         algorithm: data.algorithm,

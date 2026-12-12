@@ -9,12 +9,12 @@ const terminal:core_module_terminal = {
     resize: function services_terminalResize(socket_data:socket_data):void {
         const data:services_terminal_resize = socket_data.data as services_terminal_resize,
             socket:websocket_pty = (function services_terminalResize():websocket_pty {
-                const sockets:websocket_client[] = vars.data_store.server[vars.id.dashboard_server].sockets_tcp[data.secure];
+                const sockets:socket[] = vars.data_store.server[vars.id.dashboard_server].sockets_tcp[data.secure];
                 let index:number = sockets.length;
                 if (index > 0) {
                     do {
                         index = index - 1;
-                        if (sockets[index].hash === data.hash) {
+                        if (sockets[index].common.hash === data.hash) {
                             return sockets[index] as websocket_pty;
                         }
                     } while (index > 0);
@@ -33,7 +33,7 @@ const terminal:core_module_terminal = {
                 cols: config.cols,
                 cwd: vars.path.project,
                 env: process.env,
-                name: socket.server_hash,
+                name: socket.common.server_hash,
                 rows: config.rows
             }),
             demo:boolean = (vars.options.mode === "demo"),
@@ -58,7 +58,7 @@ const terminal:core_module_terminal = {
                 log.application(config);
                 close();
             },
-            handler = function services_terminalShell_handler(socket:websocket_client, data:Buffer):void {
+            handler = function services_terminalShell_handler(socket:socket, data:Buffer):void {
                 if (demo === true) {
                     const str:string = data.toString(),
                         ending:string = (process.platform === "win32")
@@ -93,18 +93,18 @@ const terminal:core_module_terminal = {
                 }
             },
             out = function services_terminalShell_out(output:string):void {
-                if (socket.status === "open") {
+                if (socket.common.status === "open") {
                     send(output, socket, 1);
                 }
             },
             identifiers:terminal_identifiers = {
                 pid: pty.pid,
-                port_browser: socket.addresses.remote.port,
-                port_terminal: socket.addresses.local.port,
-                server_name: socket.server_hash,
-                socket_hash: socket.hash
+                port_browser: socket.common.addresses.remote.port,
+                port_terminal: socket.common.addresses.local.port,
+                server_name: socket.common.server_hash,
+                socket_hash: socket.common.hash
             };
-        socket.handler = handler;
+        socket.websocket.handler = handler;
         socket.pty = pty;
         socket.pty_status = "open";
         send(JSON.stringify(identifiers), socket, 1);

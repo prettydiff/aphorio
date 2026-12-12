@@ -1,5 +1,5 @@
 
-const get_address = function core_getAddress(socket_input:websocket_client):transmit_addresses_socket {
+const get_address = function core_getAddress(socket_input:socket):transmit_addresses_socket {
     const parse = function core_getAddress_parse(input:string):string {
             if (input === undefined) {
                 return "undefined, possibly due to socket closing";

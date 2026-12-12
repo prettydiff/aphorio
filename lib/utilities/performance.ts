@@ -127,11 +127,11 @@ const performance = function utilities_performance(input:services_test_performan
                     ].join("\r\n") + input.body);
                 }());
             http_client({
-                callback_error: function utilities_testPerformance_testHTTP_error(socket:websocket_client, error:node_error):void {
+                callback_error: function utilities_testPerformance_testHTTP_error(socket:socket, error:node_error):void {
                     socket.destroy();
                     times(error.message, message.byteLength, true);
                 },
-                callback_response: function utilities_testPerformance_testHTTP_data(socket:websocket_client, response:Buffer):void {
+                callback_response: function utilities_testPerformance_testHTTP_data(socket:socket, response:Buffer):void {
                     index_http = index_http + 1;
                     if (index_http < input.quantity_transmit) {
                         socket.write(message);
@@ -167,7 +167,7 @@ const performance = function utilities_performance(input:services_test_performan
                             roundtrip: false,
                             send: false
                         },
-                        complete = function utilities_testPerformance_testWebsocket_complete(measure:"roundtrip"|"send", socket_test:websocket_client):void {
+                        complete = function utilities_testPerformance_testWebsocket_complete(measure:"roundtrip"|"send", socket_test:socket):void {
                             const index_value:number = (measure === "roundtrip")
                                 ? 2
                                 : 1;
@@ -192,7 +192,7 @@ const performance = function utilities_performance(input:services_test_performan
                             }
                         };
                     create_socket({
-                        callback: function utilities_testPerformance_testWebsocket_hash_create(socket_test:websocket_client, error:node_error):void {
+                        callback: function utilities_testPerformance_testWebsocket_hash_create(socket_test:socket, error:node_error):void {
                             if (socket_test === null || (error !== null && error !== undefined)) {
                                 const message:string = JSON.stringify(error);
                                 if (message === "{}") {
@@ -201,7 +201,7 @@ const performance = function utilities_performance(input:services_test_performan
                                     times(message, Buffer.from(input.body).byteLength, true);
                                 }
                             } else {
-                                const end = function utilities_testPerformance_testWebsocket_hash_create_end(this:websocket_client, error:node_error):void {
+                                const end = function utilities_testPerformance_testWebsocket_hash_create_end(this:socket, error:node_error):void {
                                         this.removeAllListeners("close");
                                         this.removeAllListeners("connect");
                                         this.removeAllListeners("data");
@@ -212,8 +212,8 @@ const performance = function utilities_performance(input:services_test_performan
                                         setTimeout(function utilities_testPerformance_testWebsocket_hash_create_end_delay():void {
                                             if (error === undefined) {
                                                 times("Socket ended before test completed.", 0, true);
-                                            } else if (typeof socket_test.userAgent === "string" && socket_test.userAgent.length > 0) {
-                                                times(socket_test.userAgent, 0, true);
+                                            } else if (typeof socket_test.common.userAgent === "string" && socket_test.common.userAgent.length > 0) {
+                                                times(socket_test.common.userAgent, 0, true);
                                             } else {
                                                 times(error.message, 0, true);
                                             }
@@ -232,9 +232,9 @@ const performance = function utilities_performance(input:services_test_performan
                                 socket_test.on("close", end);
                                 socket_test.on("end", end);
                                 socket_test.on("error", end);
-                                socket_test.segmentation = input.frame_body_size;
-                                socket_test.proxy = null;
-                                socket_test.queue_callback = function utilities_testPerformance_testWebSocket_hash_create_queueCallback():void {
+                                socket_test.websocket.segmentation = input.frame_body_size;
+                                socket_test.common.proxy = null;
+                                socket_test.websocket.queue_callback = function utilities_testPerformance_testWebSocket_hash_create_queueCallback():void {
                                     if ((batch === false && index === 0) || (batch === true && count_send === input.quantity_transmit)) {
                                         complete("send", socket_test);
                                     } else if (batch === true) {
@@ -252,7 +252,7 @@ const performance = function utilities_performance(input:services_test_performan
                             }
                         },
                         handler: (input.measure === "roundtrip")
-                            ? function utilities_testPerformance_testWebsocket_hash_handler(socket_test:websocket_client):void {
+                            ? function utilities_testPerformance_testWebsocket_hash_handler(socket_test:socket):void {
                                 index_receive = index_receive + 1;
                                 if (index_receive === input.quantity_transmit) {
                                     complete("roundtrip", socket_test);

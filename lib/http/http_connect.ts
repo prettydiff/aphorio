@@ -5,7 +5,7 @@ import vars from "../core/vars.ts";
 
 // cspell: words prettydiff
 
-const http_connect:type_http_action = function http_connect(config:config_http, socket:websocket_client):void {
+const http_connect:type_http_action = function http_connect(config:config_http, socket:socket):void {
     if (isNaN(config.port) === true) {
         const headers:string[] = [
             "HTTP/1.1 400",
@@ -26,14 +26,14 @@ const http_connect:type_http_action = function http_connect(config:config_http, 
         create_socket({
             callback: null,
             handler: null,
-            hash: `${socket.server_hash}-connect-${process.hrtime.bigint().toString()}`,
+            hash: `${socket.common.server_hash}-connect-${process.hrtime.bigint().toString()}`,
             ip: config.domain,
             port: config.port,
             headers: [],
             proxy: socket,
             resource: null,
             secure: (socket.encrypted === true),
-            server: socket.server_hash,
+            server: socket.common.server_hash,
             timeout: null,
             type: "http-proxy"
         });

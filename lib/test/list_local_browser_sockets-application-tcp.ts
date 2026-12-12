@@ -88,7 +88,7 @@ const test_listLocalBrowserSocketsApplicationTCP = function test_listLocalBrowse
                     qualifier: "is",
                     target: ["textContent"],
                     type: "property",
-                    value: ["dashboard", "dashboard-terminal"]
+                    value: ["dashboard-terminal", "http-get"]
                 },
                 {
                     node: [

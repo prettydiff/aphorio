@@ -3,8 +3,8 @@ import http_write from "./http_write.ts";
 import node from "../core/node.ts";
 import vars from "../core/vars.ts";
 
-const http_redirect = function http_redirect(config:config_http, scheme:string, socket:websocket_client):void {
-    const server_id:string = socket.server_hash,
+const http_redirect = function http_redirect(config:config_http, scheme:string, socket:socket):void {
+    const server_id:string = socket.common.server_hash,
         domain:string = (node.net.isIPv6(config.domain) === true)
             ? `[${config.domain}]`
             : config.domain,

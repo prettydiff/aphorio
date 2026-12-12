@@ -50,7 +50,7 @@ const message_inspection:core_module_messageInspection = {
     // passing the service to monitor
     set: function services_messageInspection_set(socket_data:socket_data, transmit:transmit_socket):void {
         const data:services_message_inspection = socket_data.data as services_message_inspection,
-            socket:websocket_client = transmit.socket as websocket_client,
+            socket:socket = transmit.socket as socket,
             payload:core_message_inspection = {
                 maximum_size: data.maximum_size,
                 measure_size: 0,

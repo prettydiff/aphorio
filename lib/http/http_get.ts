@@ -12,8 +12,8 @@ import vars from "../core/vars.ts";
 
 /* cspell: words msvideo, nofollow, onnection, prettydiff */
 
-const http_get:type_http_action = function http_get(config:config_http, socket:websocket_client):void {
-    const server_id:string = socket.server_hash,
+const http_get:type_http_action = function http_get(config:config_http, socket:socket):void {
+    const server_id:string = socket.common.server_hash,
         payload = function http_get_payload(heading:string[], body:string):string {
             if (config.method.toLowerCase() === "head") {
                 return heading.join("\r\n");

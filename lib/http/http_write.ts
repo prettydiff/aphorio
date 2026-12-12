@@ -1,7 +1,7 @@
 
 import message_inspection from "../services/message_inspection.ts";
 
-const http_write = function http_write(socket:websocket_client, payload:Buffer|string, final:boolean):void {
+const http_write = function http_write(socket:socket, payload:Buffer|string, final:boolean):void {
     socket.write(payload);
     if (final === true && socket.timeout === 0) {
         setTimeout(function http_write_destroy():void {
@@ -13,7 +13,7 @@ const http_write = function http_write(socket:websocket_client, payload:Buffer|s
         direction: "out",
         maximum_size: 0,
         message: payload.toString(),
-        service: socket.server_hash,
+        service: socket.common.server_hash,
         throttle_size: 0,
         throttle_time: 0,
         type: "web-server"

@@ -54,7 +54,7 @@ const server_halt = function services_serverHalt(data:services_server_action, ca
                 });
             },
             kill_sockets = function servers_serverHalt_killSockets(encryption_sockets:"open"|"secure"):void {
-                const sockets:websocket_client[] = vars.data_store.server[id].sockets_tcp[encryption_sockets],
+                const sockets:socket[] = vars.data_store.server[id].sockets_tcp[encryption_sockets],
                     server:core_server_instance = vars.data_store.server[id].server_object[encryption_sockets];
                 let index:number = sockets.length;
                 if (index > 0) {

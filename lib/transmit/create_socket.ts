@@ -1,5 +1,4 @@
 
-import get_address from "../core/get_address.ts";
 import log from "../core/log.ts";
 import node from "../core/node.ts";
 import socket_extension from "./socket_extension.ts";
@@ -11,18 +10,29 @@ const create_socket = function transmit_createSocket(config:config_websocket_cre
         return;
     }
     let startTime:bigint = null;
-    const client:websocket_client = (config.secure === true)
-            ? node.tls.connect({
-                host: config.ip,
-                port: config.port,
-                timeout: config.timeout,
-                rejectUnauthorized: false
-            }) as websocket_client
-            : node.net.connect({
-                host: config.ip,
-                port: config.port,
-                timeout: config.timeout,
-            }) as websocket_client,
+    const client:socket = (typeof config.timeout === "number" && config.timeout > 0)
+            ? (config.secure === true)
+                ? node.tls.connect({
+                    host: config.ip,
+                    port: config.port,
+                    timeout: config.timeout,
+                    rejectUnauthorized: false
+                }) as socket
+                : node.net.connect({
+                    host: config.ip,
+                    port: config.port,
+                    timeout: config.timeout,
+                }) as socket
+            : (config.secure === true)
+                ? node.tls.connect({
+                    host: config.ip,
+                    port: config.port,
+                    rejectUnauthorized: false
+                }) as socket
+                : node.net.connect({
+                    host: config.ip,
+                    port: config.port,
+                }) as socket,
         resource:string = (config.resource === null || config.resource === "" || config.resource === "/")
             ? "GET / HTTP/1.1"
             : config.resource,
@@ -44,7 +54,7 @@ const create_socket = function transmit_createSocket(config:config_websocket_cre
                 error: errorMessage,
                 message: `Error attempting websocket connect from client side on server. ${(config.proxy === null)
                     ? "Socket is not a proxy."
-                    : `Socket is a proxy to ${config.proxy.hash} on server ${config.proxy.server_hash} (${vars.data.server[config.proxy.server_hash].config.name}).`}`,
+                    : `Socket is a proxy to ${config.proxy.common.hash} on server ${config.proxy.common.server_hash} (${vars.data.server[config.proxy.common.server_hash].config.name}).`}`,
                 origin: config.server,
                 section: (config.type === "test-websocket")
                     ? "test-websocket"
@@ -67,7 +77,6 @@ const create_socket = function transmit_createSocket(config:config_websocket_cre
                     return null;
                 }
                 startTime = process.hrtime.bigint() - startTime;
-                client.addresses = get_address(client);
                 if (config.proxy !== null) {
                     client.pipe(config.proxy);
                     config.proxy.pipe(client);

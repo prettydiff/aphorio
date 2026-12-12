@@ -64,7 +64,7 @@ interface store_servers {
 }
 
 interface store_sockets {
-    [key:string]: websocket_client[];
+    [key:string]: socket[];
 }
 
 interface store_store_flag {

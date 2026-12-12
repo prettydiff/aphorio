@@ -20,11 +20,11 @@ import vars from "../core/vars.ts";
 const connection = function transmit_connection(this:core_server_instance, TLS_socket:node_tls_TLSSocket):void {
     const server_id:string = this.id,
         server:supplemental_server_config = vars.data.server[server_id].config,
-        extend = function transmit_connection_extend(this:websocket_client, data:Buffer):void {
+        extend = function transmit_connection_extend(this:socket, data:Buffer):void {
             // mutual TLS enforcement
             if (vars.data.server[server.id].config.mutual_tls === true) {
                 // eslint-disable-next-line @typescript-eslint/no-this-alias
-                const socket:websocket_client = this,
+                const socket:socket = this,
                     certificate_client:node_crypto_X509Certificate = (vars.data.server[server.id].config.mutual_tls === true && socket.encrypted === true)
                         ? socket.getPeerX509Certificate()
                         : null;
@@ -43,7 +43,7 @@ const connection = function transmit_connection(this:core_server_instance, TLS_s
                 }
             }
             // eslint-disable-next-line @typescript-eslint/no-this-alias
-            const socket:websocket_client = this,
+            const socket:socket = this,
                 address:transmit_addresses_socket = get_address(socket),
                 config_http:config_http = http_parse(server_id, address.local.port, data);
             hash({
@@ -86,7 +86,7 @@ const connection = function transmit_connection(this:core_server_instance, TLS_s
                                 message:string = "";
                             if (config_http.headers.length < 3) {
                                 message = "incomplete RFC2616 headers";
-                            } else if (domain_local.includes(config_http.domain) === false && socket.proxy === null) {
+                            } else if (domain_local.includes(config_http.domain) === false && socket.common.proxy === null) {
                                 message = "desired domain not supported on this server";
                             } else if (server.block_list !== null && server.block_list !== undefined) {
                                 if (server.block_list.host.includes(config_http.origin) === true) {
@@ -148,21 +148,21 @@ const connection = function transmit_connection(this:core_server_instance, TLS_s
                                 });
                             }
                             if (server.single_socket === true) {
-                                const terminate = function transmit_connection_extend_hash_dataHTTP_terminate(this:websocket_client):void {
+                                const terminate = function transmit_connection_extend_hash_dataHTTP_terminate(this:socket):void {
                                         this.destroy();
                                         server_halt({
                                             action: "destroy",
-                                            server: vars.data.server[this.server_hash].config
+                                            server: vars.data.server[this.common.server_hash].config
                                         }, null);
                                     };
                                 socket.on("close", terminate);
                                 socket.on("end", terminate);
                                 socket.on("error", terminate);
                             }
-                            socket.on("data", function transmit_connection_extend_hash_dataHTTP_data(this:websocket_client, data:Buffer):void {
+                            socket.on("data", function transmit_connection_extend_hash_dataHTTP_data(this:socket, data:Buffer):void {
                                 http_segment({
-                                    callback: function transmit_connection_extend_hash_dataHTTP_data_callback(socket_callback:websocket_client, data_complete:Buffer):void {
-                                        const config:config_http = http_parse(socket_callback.server_hash, socket_callback.addresses.local.port, data_complete);
+                                    callback: function transmit_connection_extend_hash_dataHTTP_data_callback(socket_callback:socket, data_complete:Buffer):void {
+                                        const config:config_http = http_parse(socket_callback.common.server_hash, socket_callback.common.addresses.local.port, data_complete);
                                         http(config, socket_callback);
                                     },
                                     data: data,
@@ -171,8 +171,8 @@ const connection = function transmit_connection(this:core_server_instance, TLS_s
                                 });
                             });
                             http_segment({
-                                callback: function transmit_connection_extend_hash_dataHTTP_data_callback(socket_callback:websocket_client, data_complete:Buffer):void {
-                                    const config:config_http = http_parse(socket_callback.server_hash, socket_callback.addresses.local.port, data_complete);
+                                callback: function transmit_connection_extend_hash_dataHTTP_data_callback(socket_callback:socket, data_complete:Buffer):void {
+                                    const config:config_http = http_parse(socket_callback.common.server_hash, socket_callback.common.addresses.local.port, data_complete);
                                     if (typeof config_http.resource === "string" && config_http.resource.length > 0) {
                                         config.resource = config_http.resource;
                                     }
@@ -199,7 +199,7 @@ const connection = function transmit_connection(this:core_server_instance, TLS_s
                             headers.push("");
                             socket.write(headers.join("\r\n"));
                             if (server.single_socket === true || server.temporary === true) {
-                                const security:"open"|"secure" = (socket.secure === true)
+                                const security:"open"|"secure" = (socket.encrypted === true)
                                     ? "secure"
                                     : "open";
                                 vars.data_store.server[server_id].server_object[security].removeAllListeners();
@@ -403,9 +403,9 @@ const connection = function transmit_connection(this:core_server_instance, TLS_s
                             }
                             if (proxy_test[0] === true) {
                                 // proxy to a different server due to legacy redirect_domain rules
-                                socket.http_rule_method = null;
-                                socket.http_rule_resource_in = resource_in;
-                                socket.http_rule_resource_out = resource_out;
+                                socket.http.rule_method = null;
+                                socket.http.rule_resource_in = resource_in;
+                                socket.http.rule_resource_out = resource_out;
                                 create_proxy({
                                     config_http: config_http,
                                     data: data,
@@ -554,9 +554,9 @@ const connection = function transmit_connection(this:core_server_instance, TLS_s
                             }
                             if (proxy_test[0] === true) {
                                 // proxy to a different server
-                                socket.http_rule_method = method;
-                                socket.http_rule_resource_in = matches[0][2];
-                                socket.http_rule_resource_out = resource;
+                                socket.http.rule_method = method;
+                                socket.http.rule_resource_in = matches[0][2];
+                                socket.http.rule_resource_out = resource;
                                 create_proxy({
                                     config_http: config_http,
                                     data: data,
@@ -598,11 +598,6 @@ const connection = function transmit_connection(this:core_server_instance, TLS_s
                             }
                             return false;
                         };
-                    socket.addresses = address;
-                    socket.timeout = config_http.timeout;
-                    socket.type_primary = (websocket === true)
-                        ? "ws"
-                        : "http";
                     // * socket_extension must be called on every socket exactly once, called in
                     //   - create_proxy - redirect_tls, proxy_legacy, proxy_modern
                     //   - data_event

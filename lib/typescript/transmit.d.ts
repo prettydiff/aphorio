@@ -1,6 +1,44 @@
 
 // cspell: words ifindex, ifname, linkmode, netnsid, operstate, qdisc
 
+interface socket extends node_tls_TLSSocket {
+    common: {
+        addresses: transmit_addresses_socket;
+        fragments: Buffer[];
+        hash: string;
+        proxy: socket;
+        role: "client"|"server";
+        server_hash: string;
+        status: type_socket_status;
+        type_primary: "http" | "ws";
+        type_secondary: string;
+        userAgent: string;
+    };
+    http: {
+        content_length: number;
+        header: string;
+        rule_method: type_http_method;
+        rule_resource_in: string;
+        rule_resource_out: string;
+    };
+    websocket: {
+        buffer: Buffer[];
+        frame: websocket_frame;
+        handler: websocket_message_handler;
+        ping: (ttl:number, callback:(err:node_error, roundtrip:bigint) => void) => void;
+        pong: {
+            [key:string]: websocket_pong;
+        };
+        queue: [Buffer, Buffer][];
+        queue_callback?: () => void;
+        queue_index: number;
+        queue_size: number;
+        segmentation: number;
+        size_buffer: number;
+        size_fragments: number;
+    };
+}
+
 interface stat_item extends node_fs_Stats {
     path: string;
     type: type_file;
@@ -19,8 +57,8 @@ interface transmit_addresses_socket {
 }
 
 interface transmit_http_client {
-    callback_error: (socket:websocket_client, error:node_error) => void;
-    callback_response: (socket:websocket_client, response:Buffer, meta?:config_http_request_output) => void;
+    callback_error: (socket:socket, error:node_error) => void;
+    callback_response: (socket:socket, response:Buffer, meta?:config_http_request_output) => void;
     encryption: boolean;
     host: string;
     message: Buffer;
@@ -34,7 +72,7 @@ interface transmit_receiver {
 }
 
 interface transmit_socket {
-    socket: node_http_ClientRequest | node_http_ServerResponse | websocket_client;
+    socket: node_http_ClientRequest | node_http_ServerResponse | socket;
     type: "http" | "ws";
 }
 
@@ -66,41 +104,7 @@ interface transmit_udp extends node_dgram_Socket {
     type: "ipv4" | "ipv6";
 }
 
-interface websocket_client extends node_tls_TLSSocket {
-    addresses: transmit_addresses_socket;
-    buffer: Buffer[];
-    fragments: Buffer[];
-    frame: websocket_frame;
-    handler: websocket_message_handler;
-    hash: string;
-    http_content_length: number;
-    http_header: string;
-    http_rule_method: type_http_method;
-    http_rule_resource_in: string;
-    http_rule_resource_out: string;
-    ping: (ttl:number, callback:(err:node_error, roundtrip:bigint) => void) => void;
-    pong: {
-        [key:string]: websocket_pong;
-    };
-    proxy: websocket_client;
-    queue: [Buffer, Buffer][];
-    queue_callback?: () => void;
-    queue_index: number;
-    queue_size: number;
-    role: "client"|"server";
-    secure: boolean;
-    segmentation: number;
-    server_hash: string;
-    size_buffer: number;
-    size_fragments: number;
-    status: type_socket_status;
-    timeout: number;
-    type_primary: "http" | "ws";
-    type_secondary: string;
-    userAgent: string;
-}
-
-interface websocket_pty extends websocket_client {
+interface websocket_pty extends socket {
     pty: shell_pty;
     pty_status: "killed" | "open";
 }
@@ -125,7 +129,7 @@ interface websocket_frame {
 }
 
 interface websocket_list {
-    [key:string]: websocket_client;
+    [key:string]: socket;
 }
 
 interface websocket_meta {
@@ -148,7 +152,7 @@ interface websocket_store {
 }
 
 interface websocket_test {
-    find_socket: (direction:"in"|"out", hashString:string) => websocket_client;
+    find_socket: (direction:"in"|"out", hashString:string) => socket;
     handler_client: websocket_message_handler;
     handshake: type_receiver;
     message: type_receiver;

@@ -409,7 +409,7 @@ const statistics:core_module_statistics_resources = {
             // },
             net = function services_statisticsData_netIO(type:"in"|"out"):void {
                 const keys:string[] = Object.keys(vars.data_store.server),
-                    sockets = function core_status_netIO_sockets(list:websocket_client[]):void {
+                    sockets = function core_status_netIO_sockets(list:socket[]):void {
                         let index_list:number = list.length;
                         if (index_list > 0) {
                             do {

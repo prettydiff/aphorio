@@ -77,7 +77,7 @@ const test_summary = function test_summary(name:string, complete:boolean):void {
                     suite_name: null,
                     test: null
                 },
-                socket:websocket_client = dashboard_server.sockets_tcp.open[0],
+                socket:socket = dashboard_server.sockets_tcp.open[0],
                 payload:socket_data = {
                     data: item_service,
                     service: "services_test_browser"

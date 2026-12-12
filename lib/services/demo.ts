@@ -53,7 +53,7 @@ const demo:core_module_demo = {
         }
     },
     instances: {},
-    kill: function services_demo_kill(id:string, socket:websocket_client):void {
+    kill: function services_demo_kill(id:string, socket:socket):void {
         if (demo.instances[id] !== undefined) {
             const command_in:string = vars.commands.firewall_deny_in
                     .replace(/#/g, demo.instances[id].port.toString())
@@ -82,12 +82,12 @@ const demo:core_module_demo = {
         }
     },
     service: function services_demo_service(socket_data:socket_data, transmit:transmit_socket):void {
-        const socket:websocket_client = (transmit === null)
+        const socket:socket = (transmit === null)
                 ? null
-                : transmit.socket as websocket_client,
+                : transmit.socket as socket,
             hash:string = (socket === null)
                 ? "local"
-                : socket.hash;
+                : socket.common.hash;
         if (Object.keys(demo.instances).length > 49) {
             return;
         }
@@ -130,19 +130,19 @@ const demo:core_module_demo = {
                             time: data.time,
                             time_string: ""
                         };
-                    demo.instances[socket.hash] = payload;
+                    demo.instances[socket.common.hash] = payload;
                     spawn(vars.commands.firewall_allow_in
                         .replace(/#/g, data.port.toString())
                         .replace("NAME_INBOUND", `${hash.slice(0, 20)}_INBOUND`), function services_demo_service_stderr_firewallInbound():void {
                             const clock = function services_demo_service_stderr_firewallInbound_clock():void {
                                 demo.clock(data.time, hash, function services_demo_service_stderr_firewallInbound_clock(time_string:string):void {
-                                    demo.instances[socket.hash].time_string = time_string;
+                                    demo.instances[socket.common.hash].time_string = time_string;
                                     if (socket !== null) {
                                         const payload_send:services_demo = {
-                                            port: demo.instances[socket.hash].port,
-                                            process: demo.instances[socket.hash].process,
-                                            socket: socket.hash,
-                                            time: demo.instances[socket.hash].time,
+                                            port: demo.instances[socket.common.hash].port,
+                                            process: demo.instances[socket.common.hash].process,
+                                            socket: socket.common.hash,
+                                            time: demo.instances[socket.common.hash].time,
                                             time_string: time_string
                                         };
                                         send({
