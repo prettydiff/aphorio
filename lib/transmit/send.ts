@@ -8,6 +8,11 @@ const send = function transmit_send(body:Buffer|socket_data|string, socket:socke
     }
     const writeFrame = function transmit_send_writeFrame():void {
             const writeCallback = function transmit_send_writeFrame_writeCallback():void {
+                // close opcode
+                if (socket.websocket.queue[socket.websocket.queue_index][0][0] === 136) {
+                    socket.destroy();
+                    return;
+                }
                 socket.websocket.queue_size = socket.websocket.queue_size - (socket.websocket.queue[socket.websocket.queue_index][0].byteLength + socket.websocket.queue[socket.websocket.queue_index][1].byteLength);
                 socket.websocket.queue[socket.websocket.queue_index] = null;
                 socket.websocket.queue_index = socket.websocket.queue_index + 1;
@@ -159,6 +164,7 @@ const send = function transmit_send(body:Buffer|socket_data|string, socket:socke
             socket.common.status = "closed";
             writeFrame();
         } else {
+            socket.websocket.queue_size = socket.websocket.queue_size + frameHeader.byteLength + frameBody.byteLength;
             socket.websocket.queue.splice((socket.common.status === "open")
                 ? socket.websocket.queue_index
                 : socket.websocket.queue_index + 1, 0, [frameHeader, frameBody]);

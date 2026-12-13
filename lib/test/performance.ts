@@ -69,7 +69,9 @@ const test_performance = function test_performance():void {
                         return value;
                     },
                     callback = function test_performance_begin_callback(output:services_test_performance_output):void {
-                        const word_send:string = trials[index][index_trial][0].measure,
+                        const word_send:string = (trials[index][index_trial][0].measure === "send")
+                                ? "send only"
+                                : "roundtrip",
                             pad = function test_performance_begin_callback_pad(input:string, size:number, direction:"left"|"right"):string {
                                 if (input.length < size) {
                                     do {
@@ -86,7 +88,7 @@ const test_performance = function test_performance():void {
                         index_trial = index_trial + 1;
                         // test complete, no error
                         if (output.summary === "Test complete.") {
-                            log.shell([`${asterisk} ${(word_send === "send only") ? pad((output.send.average / 1e9).commas(), 12, "right") : pad((output.roundtrip.average / 1e9).commas(), 10, "right")} seconds - ${pad(output.quantity_transmit.commas(), 11, "left")} transmissions, ${Math.round(output.memory.average).bytes_long()} memory consumed, ${(Number(process.hrtime.bigint() - time_trial_start) / 1e9).commas()} trial time`]);
+                            log.shell([`${asterisk} ${(word_send === "send only") ? pad((output.send.average / 1e9).commas(), 12, "left") : pad((output.roundtrip.average / 1e9).commas(), 12, "left")} seconds - ${pad(output.quantity_transmit.commas(), 11, "left")} transmissions, ${Math.round(output.memory.average).bytes_long()} memory consumed, ${(Number(process.hrtime.bigint() - time_trial_start) / 1e9).commas()} trial time`]);
                             if (flags.primary === true) {
                                 html_output.push("<tr>");
                                 if (flags.both === true) {
@@ -284,11 +286,13 @@ const test_performance = function test_performance():void {
                             : vars.test.servers[0].port_open;
                         return test_item[0];
                     },
+                    now:string = Date.now().dateTime(true, new Date().getTimezoneOffset() / 60),
                     len_groups:number = trials.length,
                     asterisk:string = `${vars.text.angry}*${vars.text.none} `,
-                    os:string =     `${asterisk + vars.text.cyan}OS${vars.text.none}     - ${vars.os.main.os.name} ${vars.os.main.os.release}`,
-                    cpu:string =    `${asterisk + vars.text.cyan}CPU${vars.text.none}    - ${vars.os.main.machine.cpu.name} at ${vars.os.main.machine.cpu.frequency}MHz`,
-                    memory:string = `${asterisk + vars.text.cyan}Memory${vars.text.none} - ${vars.os.main.machine.memory.total.bytes()} at ${vars.os.main.machine.memory.speed}, ${vars.os.main.machine.memory.free.bytes()} free`;
+                    os:string =         `${asterisk + vars.text.cyan}OS${vars.text.none}         - ${vars.os.main.os.name} ${vars.os.main.os.release}`,
+                    cpu:string =        `${asterisk + vars.text.cyan}CPU${vars.text.none}        - ${vars.os.main.machine.cpu.name} at ${vars.os.main.machine.cpu.frequency}MHz`,
+                    memory:string =     `${asterisk + vars.text.cyan}Memory${vars.text.none}     - ${vars.os.main.machine.memory.total.bytes()} at ${vars.os.main.machine.memory.speed}, ${vars.os.main.machine.memory.free.bytes()} free`,
+                    start_time:string = `${asterisk + vars.text.cyan}Start Time${vars.text.none} - ${now}`;
                 let index_trial:number = 0,
                     error_count:number = 0,
                     len_trial:number = trials[0].length,
@@ -308,7 +312,7 @@ const test_performance = function test_performance():void {
                     if (flags.primary === true) {
                         error_output.push("<h4>Errors</h4><ul>");
                         html_output.push("<ul>");
-                        html_output.push(`<li><strong>Start Time</strong> <span>${Date.now().dateTime(true, new Date().getTimezoneOffset() / 60)}</span></li>`);
+                        html_output.push(`<li><strong>Start Time</strong> <span>${now}</span></li>`);
                         if (flags.both === true) {
                             html_output.push(`<li><strong>Runtime</strong> <span>bun ${versions.bun}</span></li>`);
                             html_output.push(`<li><strong>Runtime</strong> <span>node ${versions.node}</span></li>`);
