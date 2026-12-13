@@ -170,8 +170,14 @@ const test_performance = function test_performance():void {
                         }
                         // more trials in the given trial group
                         if (index_trial < len_trial) {
-                            performance(test_create(index, index_trial), vars.test.servers[0].id, test_performance_begin_callback);
-                        // all tests in the given trail group complete
+                            if (output.summary === "Test complete.") {
+                                performance(test_create(index, index_trial), vars.test.servers[0].id, test_performance_begin_callback);
+                            } else {
+                                setTimeout(function test_performance_begin_callback_delay_trialError():void {
+                                    performance(test_create(index, index_trial), vars.test.servers[0].id, test_performance_begin_callback);
+                                }, 5000);
+                            }
+                        // all trials in the given trial group complete
                         } else {
                             index = index + 1;
                             // more trail groups remaining
@@ -186,7 +192,13 @@ const test_performance = function test_performance():void {
                                     vars.text.cyan + message(index, false) + vars.text.none
                                 ]);
                                 time_trial_start = process.hrtime.bigint();
-                                performance(test_create(index, 0), vars.test.servers[0].id, test_performance_begin_callback);
+                                if (output.summary === "Test complete.") {
+                                    performance(test_create(index, 0), vars.test.servers[0].id, test_performance_begin_callback);
+                                } else {
+                                    setTimeout(function test_performance_begin_callback_delay_trialGroupError():void {
+                                        performance(test_create(index, 0), vars.test.servers[0].id, test_performance_begin_callback);
+                                    }, 5000);
+                                }
                             // all trial groups complete
                             } else {
                                 const final = function test_performance_callback_final(secondary_time:string):void {
@@ -281,6 +293,9 @@ const test_performance = function test_performance():void {
                     test_create = function test_performance_begin_testCreate(index_primary:number, index_minor:number):services_test_performance_input {
                         const test_item:[services_test_performance_input, number] = trials[index_primary][index_minor];
                         test_item[0].body = "a".repeat(test_item[1]);
+                        test_item[0].measure = (test_item[0].type === "http")
+                            ? "roundtrip"
+                            : test_item[0].measure;
                         test_item[0].port = (test_item[0].encryption === true)
                             ? vars.test.servers[0].port_secure
                             : vars.test.servers[0].port_open;
@@ -307,7 +322,8 @@ const test_performance = function test_performance():void {
                         heading("Machine Information"),
                         cpu,
                         memory,
-                        os
+                        os,
+                        start_time
                     ]);
                     if (flags.primary === true) {
                         error_output.push("<h4>Errors</h4><ul>");
