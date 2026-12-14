@@ -45,7 +45,7 @@ const utilities:core_module_universal = {
                 "YiB"
             ];
 
-        if (typeof input !== "number" || Number.isNaN(input) === true || input < 0 || input % 1 > 0) {
+        if (typeof input !== "number" || Number.isNaN(input) === true || input % 1 > 0) {
             //input not a positive integer
             output = "0B";
         } else if (triples === 0) {
