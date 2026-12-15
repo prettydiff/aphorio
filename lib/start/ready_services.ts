@@ -6,8 +6,8 @@ import node from "../core/node.ts";
 import ports_application from "../services/ports_application.ts";
 import server_start from "../server/server_start.ts";
 import statistics_resources from "../services/statistics_resources.ts";
-import test_index_dashboard from "../test/index_dashboard.ts";
-import test_performance from "../test/performance.ts";
+import test_index_dashboard from "../test/dashboard/index.ts";
+import test_index_performance from "../test/performance/index.ts";
 import test_remove from "../test/remove.ts";
 import vars from "../core/vars.ts";
 
@@ -251,7 +251,7 @@ const ready_services = function start_readyServices(count_task:number):void {
             log.shell(logs, true);
 
             if (vars.options.mode === "test-performance") {
-                test_performance();
+                test_index_performance();
             }
         };
     let count_servers:number = 0,

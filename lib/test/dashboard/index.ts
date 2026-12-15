@@ -1,5 +1,5 @@
 
-import log from "../core/log.ts";
+import log from "../../core/log.ts";
 import test_listLocalBrowserApplicationLogs from "./list_local_browser_application-logs.ts";
 import test_listLocalBrowserComposeContainers from "./list_local_browser_compose-containers.ts";
 import test_listLocalBrowserDevices from "./list_local_browser_devices.ts";
@@ -25,9 +25,9 @@ import test_listLocalBrowserStart from "./list_local_browser_start.ts";
 import test_listLocalBrowserTerminal from "./list_local_browser_terminal.ts";
 import test_listLocalBrowserUsers from "./list_local_browser_users.ts";
 import test_listLocalBrowserTestWebSocket from "./list_local_browser_test-webSocket.ts";
-import test_runner from "./runner.ts";
-import test_summary from "./summary.ts";
-import vars from "../core/vars.ts";
+import test_runner from "../runner.ts";
+import test_summary from "../summary.ts";
+import vars from "../../core/vars.ts";
 
 const test_index_dashboard = function test_indexDashboard():void {
     let total_lists:number = 0;

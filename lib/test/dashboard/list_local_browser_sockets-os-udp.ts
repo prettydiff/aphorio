@@ -1,12 +1,12 @@
 
-import vars from "../core/vars.ts";
+import vars from "../../core/vars.ts";
 
-const test_listLocalSocketsOS_TCP = function test_listLocalSocketsOS_TCP():test_list_dom {
+const test_listLocalSocketsOS_UDP = function test_listLocalSocketsOS_UDP():test_list_dom {
     const list:test_list_dom = [
         {
             delay: {
                 node: [
-                    ["id", "sockets-os-tcp", null],
+                    ["id", "sockets-os-udp", null],
                     ["tag", "h2", 0]
                 ],
                 qualifier: "greater",
@@ -20,15 +20,15 @@ const test_listLocalSocketsOS_TCP = function test_listLocalSocketsOS_TCP():test_
                     node: [
                         ["tag", "nav", 0],
                         ["tag", "div", 2],
-                        ["tag", "button", 1]
+                        ["tag", "button", 2]
                     ]
                 }
             ],
-            name: "Navigate to OS TCP Sockets",
+            name: "Navigate to OS UDP Sockets",
             unit: [
                 {
                     node: [
-                        ["id", "sockets-os-tcp", null],
+                        ["id", "sockets-os-udp", null],
                         ["tag", "tbody", 0],
                         ["tag", "tr", 0],
                         ["tag", "td", 0]
@@ -40,7 +40,7 @@ const test_listLocalSocketsOS_TCP = function test_listLocalSocketsOS_TCP():test_
                 },
                 {
                     node: [
-                        ["id", "sockets-os-tcp", null],
+                        ["id", "sockets-os-udp", null],
                         ["tag", "tbody", 0],
                         ["tag", "tr", 0],
                         ["tag", "td", 1]
@@ -67,7 +67,7 @@ const test_listLocalSocketsOS_TCP = function test_listLocalSocketsOS_TCP():test_
         {
             delay: {
                 node: [
-                    ["id", "sockets-os-tcp", null],
+                    ["id", "sockets-os-udp", null],
                     ["tag", "tbody", 0],
                     ["tag", "tr", null]
                 ],
@@ -78,7 +78,7 @@ const test_listLocalSocketsOS_TCP = function test_listLocalSocketsOS_TCP():test_
                 value: 1
             },
             interaction: [],
-            name: "Check if sockets-os-tcp table is populated",
+            name: "Check if sockets-os-udp table is populated",
             unit: []
         },
         {
@@ -87,7 +87,7 @@ const test_listLocalSocketsOS_TCP = function test_listLocalSocketsOS_TCP():test_
                 {
                     event: "click",
                     node: [
-                        ["id", "sockets-os-tcp", null],
+                        ["id", "sockets-os-udp", null],
                         ["class", "form", 0],
                         ["tag", "input", 0]
                     ]
@@ -95,7 +95,7 @@ const test_listLocalSocketsOS_TCP = function test_listLocalSocketsOS_TCP():test_
                 {
                     event: "setValue",
                     node: [
-                        ["id", "sockets-os-tcp", null],
+                        ["id", "sockets-os-udp", null],
                         ["class", "form", 0],
                         ["tag", "input", 0]
                     ],
@@ -104,7 +104,7 @@ const test_listLocalSocketsOS_TCP = function test_listLocalSocketsOS_TCP():test_
                 {
                     event: "keyup",
                     node: [
-                        ["id", "sockets-os-tcp", null],
+                        ["id", "sockets-os-udp", null],
                         ["class", "form", 0],
                         ["tag", "input", 0]
                     ],
@@ -116,11 +116,11 @@ const test_listLocalSocketsOS_TCP = function test_listLocalSocketsOS_TCP():test_
                     value: "50"
                 }
             ],
-            name: "Filter sockets-os-tcp",
+            name: "Filter sockets-os-udp",
             unit: [
                 {
                     node: [
-                        ["id", "sockets-os-tcp", null],
+                        ["id", "sockets-os-udp", null],
                         ["class", "table-stats", 0],
                         ["tag", "em", 1]
                     ],
@@ -137,7 +137,7 @@ const test_listLocalSocketsOS_TCP = function test_listLocalSocketsOS_TCP():test_
                 {
                     event: "click",
                     node: [
-                        ["id", "sockets-os-tcp", null],
+                        ["id", "sockets-os-udp", null],
                         ["class", "form", 0],
                         ["tag", "input", 0]
                     ]
@@ -145,7 +145,7 @@ const test_listLocalSocketsOS_TCP = function test_listLocalSocketsOS_TCP():test_
                 {
                     event: "setValue",
                     node: [
-                        ["id", "sockets-os-tcp", null],
+                        ["id", "sockets-os-udp", null],
                         ["class", "form", 0],
                         ["tag", "input", 0]
                     ],
@@ -154,7 +154,7 @@ const test_listLocalSocketsOS_TCP = function test_listLocalSocketsOS_TCP():test_
                 {
                     event: "keyup",
                     node: [
-                        ["id", "sockets-os-tcp", null],
+                        ["id", "sockets-os-udp", null],
                         ["class", "form", 0],
                         ["tag", "input", 0]
                     ],
@@ -166,11 +166,11 @@ const test_listLocalSocketsOS_TCP = function test_listLocalSocketsOS_TCP():test_
                     value: "50"
                 }
             ],
-            name: "Remove filter on sockets-os-tcp",
+            name: "Remove filter on sockets-os-udp",
             unit: [
                 {
                     node: [
-                        ["id", "sockets-os-tcp", null],
+                        ["id", "sockets-os-udp", null],
                         ["tag", "tbody", 0],
                         ["tag", "tr", null]
                     ],
@@ -181,7 +181,7 @@ const test_listLocalSocketsOS_TCP = function test_listLocalSocketsOS_TCP():test_
                 },
                 {
                     node: [
-                        ["id", "sockets-os-tcp", null],
+                        ["id", "sockets-os-udp", null],
                         ["tag", "tbody", 0],
                         ["tag", "tr", 0]
                     ],
@@ -192,21 +192,21 @@ const test_listLocalSocketsOS_TCP = function test_listLocalSocketsOS_TCP():test_
                 },
                 {
                     node: [
-                        ["id", "sockets-os-tcp", null],
+                        ["id", "sockets-os-udp", null],
                         ["class", "table-stats", 0],
                         ["tag", "em", 1]
                     ],
                     qualifier: "greater",
                     target: ["textContent"],
                     type: "property",
-                    value: 20
+                    value: 10
                 }
             ]
         }
     ];
-    list.name = "Local browser tests - sockets-os-tcp";
+    list.name = "Local browser tests - sockets-os-udp";
     list.type = "dashboard";
     return list;
 };
 
-export default test_listLocalSocketsOS_TCP;
+export default test_listLocalSocketsOS_UDP;

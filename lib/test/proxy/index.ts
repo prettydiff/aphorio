@@ -1,13 +1,13 @@
 
-import file from "../utilities/file.ts";
+import file from "../../utilities/file.ts";
 import list_proxy from "./list_proxy.ts";
 import list_proxy_legacy from "./list_proxy_legacy.ts";
-import server_create from "../server/server_create.ts";
-import server_start from "../server/server_start.ts";
-import test_remove from "./remove.ts";
-import test_runner from "./runner.ts";
-import test_summary from "./summary.ts";
-import vars from "../core/vars.ts";
+import server_create from "../../server/server_create.ts";
+import server_start from "../../server/server_start.ts";
+import test_remove from "../remove.ts";
+import test_runner from "../runner.ts";
+import test_summary from "../summary.ts";
+import vars from "../../core/vars.ts";
 
 const index_proxy = function test_indexProxy(generate_servers:boolean):void {
     let total_lists:number = 0,

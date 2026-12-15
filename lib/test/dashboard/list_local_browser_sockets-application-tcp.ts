@@ -1,4 +1,4 @@
-import vars from "../core/vars.ts";
+import vars from "../../core/vars.ts";
 
 const test_listLocalBrowserSocketsApplicationTCP = function test_listLocalBrowserSocketsApplicationTCP():test_list_dom {
     const list:test_list_dom = [

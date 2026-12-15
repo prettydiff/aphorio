@@ -1,12 +1,12 @@
 
-import vars from "../core/vars.ts";
+import vars from "../../core/vars.ts";
 
-const test_listLocalBrowserProcesses = function test_listLocalBrowserProcesses():test_list_dom {
+const test_listLocalSocketsOS_TCP = function test_listLocalSocketsOS_TCP():test_list_dom {
     const list:test_list_dom = [
         {
             delay: {
                 node: [
-                    ["id", "processes", null],
+                    ["id", "sockets-os-tcp", null],
                     ["tag", "h2", 0]
                 ],
                 qualifier: "greater",
@@ -19,16 +19,16 @@ const test_listLocalBrowserProcesses = function test_listLocalBrowserProcesses()
                     event: "click",
                     node: [
                         ["tag", "nav", 0],
-                        ["tag", "div", 3],
-                        ["tag", "button", 3]
+                        ["tag", "div", 2],
+                        ["tag", "button", 1]
                     ]
                 }
             ],
-            name: "Navigate to processes",
+            name: "Navigate to OS TCP Sockets",
             unit: [
                 {
                     node: [
-                        ["id", "processes", null],
+                        ["id", "sockets-os-tcp", null],
                         ["tag", "tbody", 0],
                         ["tag", "tr", 0],
                         ["tag", "td", 0]
@@ -40,7 +40,7 @@ const test_listLocalBrowserProcesses = function test_listLocalBrowserProcesses()
                 },
                 {
                     node: [
-                        ["id", "processes", null],
+                        ["id", "sockets-os-tcp", null],
                         ["tag", "tbody", 0],
                         ["tag", "tr", 0],
                         ["tag", "td", 1]
@@ -49,18 +49,6 @@ const test_listLocalBrowserProcesses = function test_listLocalBrowserProcesses()
                     target: ["textContent"],
                     type: "property",
                     value: "100"
-                },
-                {
-                    node: [
-                        ["id", "processes", null],
-                        ["tag", "tbody", 0],
-                        ["tag", "tr", 0],
-                        ["tag", "td", 2]
-                    ],
-                    qualifier: "greater",
-                    target: ["data-raw"],
-                    type: "attribute",
-                    value: 100
                 },
                 {
                     node: [
@@ -79,7 +67,7 @@ const test_listLocalBrowserProcesses = function test_listLocalBrowserProcesses()
         {
             delay: {
                 node: [
-                    ["id", "processes", null],
+                    ["id", "sockets-os-tcp", null],
                     ["tag", "tbody", 0],
                     ["tag", "tr", null]
                 ],
@@ -90,7 +78,7 @@ const test_listLocalBrowserProcesses = function test_listLocalBrowserProcesses()
                 value: 1
             },
             interaction: [],
-            name: "Check if processes table is populated",
+            name: "Check if sockets-os-tcp table is populated",
             unit: []
         },
         {
@@ -99,7 +87,7 @@ const test_listLocalBrowserProcesses = function test_listLocalBrowserProcesses()
                 {
                     event: "click",
                     node: [
-                        ["id", "processes", null],
+                        ["id", "sockets-os-tcp", null],
                         ["class", "form", 0],
                         ["tag", "input", 0]
                     ]
@@ -107,7 +95,7 @@ const test_listLocalBrowserProcesses = function test_listLocalBrowserProcesses()
                 {
                     event: "setValue",
                     node: [
-                        ["id", "processes", null],
+                        ["id", "sockets-os-tcp", null],
                         ["class", "form", 0],
                         ["tag", "input", 0]
                     ],
@@ -116,7 +104,7 @@ const test_listLocalBrowserProcesses = function test_listLocalBrowserProcesses()
                 {
                     event: "keyup",
                     node: [
-                        ["id", "processes", null],
+                        ["id", "sockets-os-tcp", null],
                         ["class", "form", 0],
                         ["tag", "input", 0]
                     ],
@@ -128,11 +116,11 @@ const test_listLocalBrowserProcesses = function test_listLocalBrowserProcesses()
                     value: "50"
                 }
             ],
-            name: "Filter processes",
+            name: "Filter sockets-os-tcp",
             unit: [
                 {
                     node: [
-                        ["id", "processes", null],
+                        ["id", "sockets-os-tcp", null],
                         ["class", "table-stats", 0],
                         ["tag", "em", 1]
                     ],
@@ -149,7 +137,7 @@ const test_listLocalBrowserProcesses = function test_listLocalBrowserProcesses()
                 {
                     event: "click",
                     node: [
-                        ["id", "processes", null],
+                        ["id", "sockets-os-tcp", null],
                         ["class", "form", 0],
                         ["tag", "input", 0]
                     ]
@@ -157,7 +145,7 @@ const test_listLocalBrowserProcesses = function test_listLocalBrowserProcesses()
                 {
                     event: "setValue",
                     node: [
-                        ["id", "processes", null],
+                        ["id", "sockets-os-tcp", null],
                         ["class", "form", 0],
                         ["tag", "input", 0]
                     ],
@@ -166,7 +154,7 @@ const test_listLocalBrowserProcesses = function test_listLocalBrowserProcesses()
                 {
                     event: "keyup",
                     node: [
-                        ["id", "processes", null],
+                        ["id", "sockets-os-tcp", null],
                         ["class", "form", 0],
                         ["tag", "input", 0]
                     ],
@@ -178,22 +166,22 @@ const test_listLocalBrowserProcesses = function test_listLocalBrowserProcesses()
                     value: "50"
                 }
             ],
-            name: "Remove process filter",
+            name: "Remove filter on sockets-os-tcp",
             unit: [
                 {
                     node: [
-                        ["id", "processes", null],
+                        ["id", "sockets-os-tcp", null],
                         ["tag", "tbody", 0],
                         ["tag", "tr", null]
                     ],
                     qualifier: "greater",
                     target: ["length"],
                     type: "property",
-                    value: 20
+                    value: 10
                 },
                 {
                     node: [
-                        ["id", "processes", null],
+                        ["id", "sockets-os-tcp", null],
                         ["tag", "tbody", 0],
                         ["tag", "tr", 0]
                     ],
@@ -204,7 +192,7 @@ const test_listLocalBrowserProcesses = function test_listLocalBrowserProcesses()
                 },
                 {
                     node: [
-                        ["id", "processes", null],
+                        ["id", "sockets-os-tcp", null],
                         ["class", "table-stats", 0],
                         ["tag", "em", 1]
                     ],
@@ -216,9 +204,9 @@ const test_listLocalBrowserProcesses = function test_listLocalBrowserProcesses()
             ]
         }
     ];
-    list.name = "Local browser tests - processes";
+    list.name = "Local browser tests - sockets-os-tcp";
     list.type = "dashboard";
     return list;
 };
 
-export default test_listLocalBrowserProcesses;
+export default test_listLocalSocketsOS_TCP;

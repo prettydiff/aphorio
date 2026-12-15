@@ -1,12 +1,12 @@
 
-import vars from "../core/vars.ts";
+import vars from "../../core/vars.ts";
 
-const test_listLocalBrowserInterfaces = function test_listLocalBrowserInterfaces():test_list_dom {
+const test_listLocalBrowserOSMachine = function test_listLocalBrowserOSMachine():test_list_dom {
     const list:test_list_dom = [
         {
             delay: {
                 node: [
-                    ["id", "interfaces", null],
+                    ["id", "os-machine", null],
                     ["tag", "h2", 0]
                 ],
                 qualifier: "greater",
@@ -19,18 +19,17 @@ const test_listLocalBrowserInterfaces = function test_listLocalBrowserInterfaces
                     event: "click",
                     node: [
                         ["tag", "nav", 0],
-                        ["tag", "div", 2],
+                        ["tag", "div", 3],
                         ["tag", "button", 0]
                     ]
                 }
             ],
-            name: "Navigate to interfaces",
+            name: "Navigate to os",
             unit: [
                 {
                     node: [
-                        ["id", "interfaces", null],
+                        ["id", "os-machine", null],
                         ["class", "table-stats", 0],
-                        ["tag", "p", 2],
                         ["tag", "time", 0]
                     ],
                     qualifier: "not",
@@ -41,120 +40,119 @@ const test_listLocalBrowserInterfaces = function test_listLocalBrowserInterfaces
                 },
                 {
                     node: [
-                        ["id", "interfaces", null],
-                        ["class", "item-list", 0],
+                        ["id", "os-machine", null],
                         ["class", "section", 0],
-                        ["tag", "h2", 0]
-                    ],
-                    qualifier: "not",
-                    target: ["textContent"],
-                    type: "property",
-                    value: ""
-                },
-                {
-                    node: [
-                        ["id", "interfaces", null],
-                        ["class", "item-list", 0],
                         ["class", "section", 0],
                         ["tag", "h3", 0]
                     ],
-                    qualifier: "not",
+                    qualifier: "is",
                     target: ["textContent"],
                     type: "property",
-                    value: ""
+                    value: "Machine"
                 },
                 {
                     node: [
-                        ["id", "interfaces", null],
-                        ["class", "item-list", 0],
+                        ["id", "os-machine", null],
                         ["class", "section", 0],
-                        ["tag", "ul", null]
-                    ],
-                    qualifier: "greater",
-                    target: ["length"],
-                    type: "property",
-                    value: 0
-                },
-                {
-                    node: [
-                        ["id", "interfaces", null],
-                        ["class", "item-list", 0],
                         ["class", "section", 0],
-                        ["tag", "strong", 0]
+                        ["tag", "h4", 0]
                     ],
                     qualifier: "is",
                     target: ["textContent"],
                     type: "property",
-                    value: "address"
+                    value: "CPU"
                 },
                 {
                     node: [
-                        ["id", "interfaces", null],
-                        ["class", "item-list", 0],
+                        ["id", "os-machine", null],
                         ["class", "section", 0],
-                        ["tag", "strong", 1]
+                        ["class", "section", 0],
+                        ["tag", "h4", 1]
                     ],
                     qualifier: "is",
                     target: ["textContent"],
                     type: "property",
-                    value: "netmask"
+                    value: "Memory"
                 },
                 {
                     node: [
-                        ["id", "interfaces", null],
-                        ["class", "item-list", 0],
+                        ["id", "os-machine", null],
                         ["class", "section", 0],
-                        ["tag", "strong", 2]
+                        ["class", "section", 1],
+                        ["tag", "h3", 0]
                     ],
                     qualifier: "is",
                     target: ["textContent"],
                     type: "property",
-                    value: "family"
+                    value: "Operating System"
                 },
                 {
                     node: [
-                        ["id", "interfaces", null],
-                        ["class", "item-list", 0],
+                        ["id", "os-machine", null],
                         ["class", "section", 0],
-                        ["tag", "strong", 3]
+                        ["class", "section", 1],
+                        ["tag", "h4", 0]
+                    ],
+                    qualifier: "is",
+                    target: ["firstChild", "textContent"],
+                    type: "property",
+                    value: "Path "
+                },
+                {
+                    node: [
+                        ["id", "os-machine", null],
+                        ["class", "section", 0],
+                        ["class", "section", 1],
+                        ["tag", "h4", 1]
+                    ],
+                    qualifier: "is",
+                    target: ["firstChild", "textContent"],
+                    type: "property",
+                    value: "Environmental Variables "
+                },
+                {
+                    node: [
+                        ["id", "os-machine", null],
+                        ["class", "section", 0],
+                        ["class", "section", 2],
+                        ["tag", "h3", 0]
                     ],
                     qualifier: "is",
                     target: ["textContent"],
                     type: "property",
-                    value: "mac"
+                    value: "Application Process"
                 },
                 {
                     node: [
-                        ["id", "interfaces", null],
-                        ["class", "item-list", 0],
+                        ["id", "os-machine", null],
                         ["class", "section", 0],
-                        ["tag", "strong", 4]
+                        ["class", "section", 2],
+                        ["tag", "h4", 0]
+                    ],
+                    qualifier: "is",
+                    target: ["firstChild", "textContent"],
+                    type: "property",
+                    value: "Node.js Dependency Versions "
+                },
+                {
+                    node: [
+                        ["id", "os-machine", null],
+                        ["class", "section", 0],
+                        ["class", "section", 3],
+                        ["tag", "h3", 0]
                     ],
                     qualifier: "is",
                     target: ["textContent"],
                     type: "property",
-                    value: "internal"
-                },
-                {
-                    node: [
-                        ["id", "interfaces", null],
-                        ["class", "item-list", 0],
-                        ["class", "section", 0],
-                        ["tag", "strong", 5]
-                    ],
-                    qualifier: "is",
-                    target: ["textContent"],
-                    type: "property",
-                    value: "cidr"
+                    value: "User"
                 }
             ]
         },
         {
             delay: {
                 node: [
-                    ["id", "interfaces", null],
+                    ["id", "os-machine", null],
                     ["class", "table-stats", 0],
-                    ["tag", "p", 2],
                     ["tag", "time", 0]
                 ],
                 qualifier: "not",
@@ -164,21 +162,21 @@ const test_listLocalBrowserInterfaces = function test_listLocalBrowserInterfaces
             },
             interaction: [
                 {
+                    event: "click",
                     node: [
-                        ["id", "interfaces", null],
+                        ["id", "os-machine", null],
                         ["class", "table-stats", 0],
                         ["tag", "button", 0]
-                    ],
-                    event: "click"
+                    ]
                 }
             ],
-            name: "Update interfaces",
+            name: "Update OS content",
             unit: []
         }
     ];
-    list.name = "Local browser tests - interfaces";
+    list.name = "Local browser tests - os";
     list.type = "dashboard";
     return list;
 };
 
-export default test_listLocalBrowserInterfaces;
+export default test_listLocalBrowserOSMachine;

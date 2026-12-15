@@ -1,12 +1,12 @@
 
-import vars from "../core/vars.ts";
+import vars from "../../core/vars.ts";
 
-const test_listLocalSocketsOS_UDP = function test_listLocalSocketsOS_UDP():test_list_dom {
+const test_listLocalBrowserProcesses = function test_listLocalBrowserProcesses():test_list_dom {
     const list:test_list_dom = [
         {
             delay: {
                 node: [
-                    ["id", "sockets-os-udp", null],
+                    ["id", "processes", null],
                     ["tag", "h2", 0]
                 ],
                 qualifier: "greater",
@@ -19,16 +19,16 @@ const test_listLocalSocketsOS_UDP = function test_listLocalSocketsOS_UDP():test_
                     event: "click",
                     node: [
                         ["tag", "nav", 0],
-                        ["tag", "div", 2],
-                        ["tag", "button", 2]
+                        ["tag", "div", 3],
+                        ["tag", "button", 3]
                     ]
                 }
             ],
-            name: "Navigate to OS UDP Sockets",
+            name: "Navigate to processes",
             unit: [
                 {
                     node: [
-                        ["id", "sockets-os-udp", null],
+                        ["id", "processes", null],
                         ["tag", "tbody", 0],
                         ["tag", "tr", 0],
                         ["tag", "td", 0]
@@ -40,7 +40,7 @@ const test_listLocalSocketsOS_UDP = function test_listLocalSocketsOS_UDP():test_
                 },
                 {
                     node: [
-                        ["id", "sockets-os-udp", null],
+                        ["id", "processes", null],
                         ["tag", "tbody", 0],
                         ["tag", "tr", 0],
                         ["tag", "td", 1]
@@ -49,6 +49,18 @@ const test_listLocalSocketsOS_UDP = function test_listLocalSocketsOS_UDP():test_
                     target: ["textContent"],
                     type: "property",
                     value: "100"
+                },
+                {
+                    node: [
+                        ["id", "processes", null],
+                        ["tag", "tbody", 0],
+                        ["tag", "tr", 0],
+                        ["tag", "td", 2]
+                    ],
+                    qualifier: "greater",
+                    target: ["data-raw"],
+                    type: "attribute",
+                    value: 100
                 },
                 {
                     node: [
@@ -67,7 +79,7 @@ const test_listLocalSocketsOS_UDP = function test_listLocalSocketsOS_UDP():test_
         {
             delay: {
                 node: [
-                    ["id", "sockets-os-udp", null],
+                    ["id", "processes", null],
                     ["tag", "tbody", 0],
                     ["tag", "tr", null]
                 ],
@@ -78,7 +90,7 @@ const test_listLocalSocketsOS_UDP = function test_listLocalSocketsOS_UDP():test_
                 value: 1
             },
             interaction: [],
-            name: "Check if sockets-os-udp table is populated",
+            name: "Check if processes table is populated",
             unit: []
         },
         {
@@ -87,7 +99,7 @@ const test_listLocalSocketsOS_UDP = function test_listLocalSocketsOS_UDP():test_
                 {
                     event: "click",
                     node: [
-                        ["id", "sockets-os-udp", null],
+                        ["id", "processes", null],
                         ["class", "form", 0],
                         ["tag", "input", 0]
                     ]
@@ -95,7 +107,7 @@ const test_listLocalSocketsOS_UDP = function test_listLocalSocketsOS_UDP():test_
                 {
                     event: "setValue",
                     node: [
-                        ["id", "sockets-os-udp", null],
+                        ["id", "processes", null],
                         ["class", "form", 0],
                         ["tag", "input", 0]
                     ],
@@ -104,7 +116,7 @@ const test_listLocalSocketsOS_UDP = function test_listLocalSocketsOS_UDP():test_
                 {
                     event: "keyup",
                     node: [
-                        ["id", "sockets-os-udp", null],
+                        ["id", "processes", null],
                         ["class", "form", 0],
                         ["tag", "input", 0]
                     ],
@@ -116,11 +128,11 @@ const test_listLocalSocketsOS_UDP = function test_listLocalSocketsOS_UDP():test_
                     value: "50"
                 }
             ],
-            name: "Filter sockets-os-udp",
+            name: "Filter processes",
             unit: [
                 {
                     node: [
-                        ["id", "sockets-os-udp", null],
+                        ["id", "processes", null],
                         ["class", "table-stats", 0],
                         ["tag", "em", 1]
                     ],
@@ -137,7 +149,7 @@ const test_listLocalSocketsOS_UDP = function test_listLocalSocketsOS_UDP():test_
                 {
                     event: "click",
                     node: [
-                        ["id", "sockets-os-udp", null],
+                        ["id", "processes", null],
                         ["class", "form", 0],
                         ["tag", "input", 0]
                     ]
@@ -145,7 +157,7 @@ const test_listLocalSocketsOS_UDP = function test_listLocalSocketsOS_UDP():test_
                 {
                     event: "setValue",
                     node: [
-                        ["id", "sockets-os-udp", null],
+                        ["id", "processes", null],
                         ["class", "form", 0],
                         ["tag", "input", 0]
                     ],
@@ -154,7 +166,7 @@ const test_listLocalSocketsOS_UDP = function test_listLocalSocketsOS_UDP():test_
                 {
                     event: "keyup",
                     node: [
-                        ["id", "sockets-os-udp", null],
+                        ["id", "processes", null],
                         ["class", "form", 0],
                         ["tag", "input", 0]
                     ],
@@ -166,22 +178,22 @@ const test_listLocalSocketsOS_UDP = function test_listLocalSocketsOS_UDP():test_
                     value: "50"
                 }
             ],
-            name: "Remove filter on sockets-os-udp",
+            name: "Remove process filter",
             unit: [
                 {
                     node: [
-                        ["id", "sockets-os-udp", null],
+                        ["id", "processes", null],
                         ["tag", "tbody", 0],
                         ["tag", "tr", null]
                     ],
                     qualifier: "greater",
                     target: ["length"],
                     type: "property",
-                    value: 10
+                    value: 20
                 },
                 {
                     node: [
-                        ["id", "sockets-os-udp", null],
+                        ["id", "processes", null],
                         ["tag", "tbody", 0],
                         ["tag", "tr", 0]
                     ],
@@ -192,21 +204,21 @@ const test_listLocalSocketsOS_UDP = function test_listLocalSocketsOS_UDP():test_
                 },
                 {
                     node: [
-                        ["id", "sockets-os-udp", null],
+                        ["id", "processes", null],
                         ["class", "table-stats", 0],
                         ["tag", "em", 1]
                     ],
                     qualifier: "greater",
                     target: ["textContent"],
                     type: "property",
-                    value: 10
+                    value: 20
                 }
             ]
         }
     ];
-    list.name = "Local browser tests - sockets-os-udp";
+    list.name = "Local browser tests - processes";
     list.type = "dashboard";
     return list;
 };
 
-export default test_listLocalSocketsOS_UDP;
+export default test_listLocalBrowserProcesses;

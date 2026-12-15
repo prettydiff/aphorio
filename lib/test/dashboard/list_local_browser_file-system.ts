@@ -1,5 +1,5 @@
 
-import vars from "../core/vars.ts";
+import vars from "../../core/vars.ts";
 
 const test_listLocalBrowserFileSystem = function test_listLocalBrowserFileSystem():test_list_dom {
     const list:test_list_dom = [

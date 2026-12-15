@@ -157,7 +157,8 @@ const start = function start(process_path:string):void {
                                 }
                             }
                             if (property === "test_list") {
-                                return `${process_path}lib${vars.path.sep}test${vars.path.sep + start_address.replace(/^\.?(\/|\\)/, "")}`;
+                                const type:string = vars.options.mode.replace("test-", "");
+                                return `${process_path}lib${vars.path.sep}test${vars.path.sep + type + vars.path.sep + start_address.replace(/^\.?(\/|\\)/, "")}`;
                             }
                             return start_address;
                         }()),

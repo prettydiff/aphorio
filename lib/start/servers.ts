@@ -6,7 +6,7 @@ import log from "../core/log.ts";
 import node from "../core/node.ts";
 import ready_services from "./ready_services.ts";
 import save from "../utilities/save.ts";
-import test_index_proxy from "../test/index_proxy.ts";
+import test_index_proxy from "../test/proxy/index.ts";
 import vars from "../core/vars.ts";
 
 const servers = function start_servers(start_prerequisites:() => void, process_path:string):core_start_task {

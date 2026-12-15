@@ -1,13 +1,13 @@
 
 // powering application mode - performance
 // a script to execute a variety of performance tests in test mode
-import file from "../utilities/file.ts";
+import file from "../../utilities/file.ts";
 import list_performance from "./list_performance.ts";
-import log from "../core/log.ts";
-import os_list from "../utilities/os_lists.ts";
-import performance from "../utilities/performance.ts";
-import spawn from "../core/spawn.ts";
-import vars from "../core/vars.ts";
+import log from "../../core/log.ts";
+import os_list from "../../utilities/os_lists.ts";
+import performance from "../../utilities/performance.ts";
+import spawn from "../../core/spawn.ts";
+import vars from "../../core/vars.ts";
 
 const test_performance = function test_performance():void {
     const total_time:bigint = process.hrtime.bigint(),

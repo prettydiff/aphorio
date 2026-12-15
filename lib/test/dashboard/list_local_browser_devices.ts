@@ -1,12 +1,12 @@
 
-import vars from "../core/vars.ts";
+import vars from "../../core/vars.ts";
 
-const test_listLocalBrowserServicesOS = function test_listLocalBrowserServicesOS():test_list_dom {
+const test_listLocalBrowserDevices = function test_listLocalBrowserDevices():test_list_dom {
     const list:test_list_dom = [
         {
             delay: {
                 node: [
-                    ["id", "services-os", null],
+                    ["id", "devices", null],
                     ["tag", "h2", 0]
                 ],
                 qualifier: "greater",
@@ -20,17 +20,17 @@ const test_listLocalBrowserServicesOS = function test_listLocalBrowserServicesOS
                     node: [
                         ["tag", "nav", 0],
                         ["tag", "div", 3],
-                        ["tag", "button", 4]
+                        ["tag", "button", 1]
                     ]
                 }
             ],
-            name: "Navigate to services",
+            name: "Navigate to devices",
             unit: []
         },
         {
             delay: {
                 node: [
-                    ["id", "services-os", null],
+                    ["id", "devices", null],
                     ["tag", "tbody", 0],
                     ["tag", "tr", null]
                 ],
@@ -41,11 +41,11 @@ const test_listLocalBrowserServicesOS = function test_listLocalBrowserServicesOS
                 value: 1
             },
             interaction: [],
-            name: "Check if services table is populated",
+            name: "Check if devices table is populated",
             unit: [
                 {
                     node: [
-                        ["id", "services-os", null],
+                        ["id", "devices", null],
                         ["tag", "tbody", 0],
                         ["tag", "tr", 0],
                         ["tag", "td", 0]
@@ -57,7 +57,7 @@ const test_listLocalBrowserServicesOS = function test_listLocalBrowserServicesOS
                 },
                 {
                     node: [
-                        ["id", "services-os", null],
+                        ["id", "devices", null],
                         ["tag", "tbody", 0],
                         ["tag", "tr", 0],
                         ["tag", "td", 1]
@@ -69,7 +69,7 @@ const test_listLocalBrowserServicesOS = function test_listLocalBrowserServicesOS
                 },
                 {
                     node: [
-                        ["id", "services-os", null],
+                        ["id", "devices", null],
                         ["tag", "tbody", 0],
                         ["tag", "tr", 0],
                         ["tag", "td", 2]
@@ -87,7 +87,7 @@ const test_listLocalBrowserServicesOS = function test_listLocalBrowserServicesOS
                 {
                     event: "click",
                     node: [
-                        ["id", "services-os", null],
+                        ["id", "devices", null],
                         ["class", "form", 0],
                         ["tag", "input", 0]
                     ]
@@ -95,16 +95,16 @@ const test_listLocalBrowserServicesOS = function test_listLocalBrowserServicesOS
                 {
                     event: "setValue",
                     node: [
-                        ["id", "services-os", null],
+                        ["id", "devices", null],
                         ["class", "form", 0],
                         ["tag", "input", 0]
                     ],
-                    value: "running"
+                    value: "USB"
                 },
                 {
                     event: "keyup",
                     node: [
-                        ["id", "services-os", null],
+                        ["id", "devices", null],
                         ["class", "form", 0],
                         ["tag", "input", 0]
                     ],
@@ -116,11 +116,11 @@ const test_listLocalBrowserServicesOS = function test_listLocalBrowserServicesOS
                     value: "50"
                 }
             ],
-            name: "Filter services",
+            name: "Filter devices",
             unit: [
                 {
                     node: [
-                        ["id", "services-os", null],
+                        ["id", "devices", null],
                         ["class", "table-stats", 0],
                         ["tag", "em", 1]
                     ],
@@ -132,9 +132,9 @@ const test_listLocalBrowserServicesOS = function test_listLocalBrowserServicesOS
             ]
         }
     ];
-    list.name = "Local browser tests - services";
+    list.name = "Local browser tests - devices";
     list.type = "dashboard";
     return list;
 };
 
-export default test_listLocalBrowserServicesOS;
+export default test_listLocalBrowserDevices;
