@@ -18,6 +18,7 @@ const test_performance = function test_performance():void {
             : "bun --version",
         flags:store_flag = {
             both: false,
+            negative: false,
             primary: false,
             main: false,
             secondary: false,
@@ -77,12 +78,12 @@ const test_performance = function test_performance():void {
                         groups_complete = function test_performance_begin_callback_groupsComplete():void {
                             const final = function test_performance_callback_final(secondary_time:string):void {
                                 const html_report:string = (function test_performance_callback_final_HTMLReport():string {
+                                    html_output.push("</tbody></table>");
+                                    html_output.push("");
                                     if (error_output.length === 1) {
                                         error_output.push("<li>none</li>");
                                     }
                                     error_output.push("</ul>");
-                                    html_output.push("</tbody></table>");
-                                    html_output.push("");
                                     return (flags.both === true)
                                         ? html_output.join("\n") + error_output.join("\n")
                                         : html_output.join("\n");
@@ -130,11 +131,21 @@ const test_performance = function test_performance():void {
                                             if (html_output[index_html] === "<td></td>") {
                                                 if (output_secondary[index_secondary][1] === "") {
                                                     error_count = error_count + 1;
-                                                    error_output.push(`<li id="error-${error_count}">${error_count}. ${output_secondary[index_secondary][0]}</li>`);
+                                                    error_output.push(`    <li id="error-${error_count}">${error_count}. ${output_secondary[index_secondary][0]}</li>`);
                                                     html_output[index_html] = `    <td class="error">Error <sup><a href="#error-${error_count}">${error_count}</a></sup></td>`;
                                                     html_output[index_html + 1] = "    <td class=\"error\">Error</td>";
                                                 } else {
                                                     html_output[index_html] = `    <td>${output_secondary[index_secondary][0]}</td>`;
+                                                    if (output_secondary[index_secondary][1].charAt(0) === "-") {
+                                                        if (flags.negative === true) {
+                                                            html_output[index_html + 1] = `    <td class="negative">${output_secondary[index_secondary][1]}</td>`;
+                                                        } else {
+                                                            flags.negative = true;
+                                                            error_count = error_count + 1;
+                                                            error_output.push(`    <li id="error-${error_count}">${error_count}. Node.js can occasionally report negative memory consumption at the conclusion of a test due to language garbage collection of memory.</li>`);
+                                                            html_output[index_html + 1] = `    <td class="negative">${output_secondary[index_secondary][1]}<sup><a href="#error-${error_count}">${error_count}</a></sup></td>`;
+                                                        }
+                                                    }
                                                     html_output[index_html + 1] = `    <td>${output_secondary[index_secondary][1]}</td>`;
                                                 }
                                                 index_html = index_html + 1;
@@ -142,6 +153,7 @@ const test_performance = function test_performance():void {
                                             }
                                             index_html = index_html + 1;
                                         } while (index_html < len);
+                                        // execution times
                                         if (vars.environment.runtime === "bun") {
                                             html_output[indexes.bun] = html_output[indexes.bun].replace("<span></span>", `<span>${primary_time}</span>`);
                                             html_output[indexes.node] = html_output[indexes.node].replace("<span></span>", `<span>${output_secondary[output_secondary.length - 1][1]}</span>`);
@@ -201,7 +213,7 @@ const test_performance = function test_performance():void {
                             if (flags.primary === true) {
                                 if (flags.both === true) {
                                     error_count = error_count + 1;
-                                    error_output.push(`<li id="error-${error_count}">${error_count}. ${output.summary}</li>`);
+                                    error_output.push(`    <li id="error-${error_count}">${error_count}. ${output.summary}</li>`);
                                     html_output.push("<tr>");
                                     if (vars.environment.runtime === "bun") {
                                         // 1 - bun average time in seconds
@@ -258,7 +270,18 @@ const test_performance = function test_performance():void {
                                         // 1a - node average time in seconds
                                         html_output.push(`    <td>${(word_send === "send only") ? (output.send.average / 1e9).commas() : (output.roundtrip.average / 1e9).commas()}</td>`);
                                         // 2a - node total memory consumed
-                                        html_output.push(`    <td>${Math.round(output.memory.average).bytes_long()}</td>`);
+                                        if (output.memory.average < 0) {
+                                            if (flags.negative === true) {
+                                                html_output.push(`    <td class="negative">${Math.round(output.memory.average).bytes_long()}</td>`);
+                                            } else {
+                                                flags.negative = true;
+                                                error_count = error_count + 1;
+                                                error_output.push(`    <li id="error-${error_count}">${error_count}. Node.js can occasionally report negative memory consumption at the conclusion of a test due to language garbage collection of memory.</li>`);
+                                                html_output.push(`    <td class="negative">${Math.round(output.memory.average).bytes_long()}<sup><a href="#error-${error_count}">${error_count}</a></sup></td>`);
+                                            }
+                                        } else {
+                                            html_output.push(`    <td>${Math.round(output.memory.average).bytes_long()}</td>`);
+                                        }
                                     }
                                 } else {
                                     // 1 - average time in seconds
@@ -325,7 +348,7 @@ const test_performance = function test_performance():void {
                             start_time
                         ]);
                         if (flags.primary === true) {
-                            error_output.push("<h4>Errors</h4><ul>");
+                            error_output.push("<h4>Information</h4><ul>");
                             html_output.push("<ul>");
                             html_output.push(`<li><strong>Start Time</strong> <span>${now}</span></li>`);
                             if (flags.both === true) {
@@ -349,7 +372,8 @@ const test_performance = function test_performance():void {
                                 html_output.push(`<li><strong>Execution Time ${vars.environment.runtime}</strong> <span></span></li>`);
                             }
                             html_output.push("</ul>");
-                            html_output.push("<table><thead><tr>");
+                            html_output.push("<table>");
+                            html_output.push("<thead><tr>");
                             if (flags.both === true || vars.environment.runtime === "bun") {
                                 html_output.push("<th>Bun Time (seconds)</th>");
                                 html_output.push("<th>Bun Memory (bytes)</th>");
@@ -361,7 +385,8 @@ const test_performance = function test_performance():void {
                             html_output.push("<th>Test Type</th>");
                             html_output.push("<th>Message Quantity</th>");
                             html_output.push("<th>Payload Size (bytes)</th>");
-                            html_output.push("</tr></thead><tbody>");
+                            html_output.push("</tr></thead>");
+                            html_output.push("<tbody>");
                             html_output.push(group_heading(0, true));
                         }
                         log.shell([
