@@ -125,6 +125,10 @@ Please note that Docker support on Linux requires executing this application adm
    <td>Instructs the application to execute test automation against the dashboard in a web browser.</td>
 </tr>
 <tr>
+   <td><code>mode:test-performance</code></td>
+   <td>Instructs the application to execute test automation using the indicate network transmission performance tests.</td>
+</tr>
+<tr>
    <td><code>mode:test-proxy</code></td>
    <td>Instructs the application to execute test automation against preconfigured servers for a variety of network connection tests.</td>
 </tr>
@@ -195,7 +199,8 @@ Please note that Docker support on Linux requires executing this application adm
 * `sudo /home/user_id/.nvm/versions/node/v26.7.0/bin/node /home/user_id/aphorio/lib/index.ts no-color`
 
 ### Tested Platforms
-* Debian Linux 13
+* Arch Linux
+* Debian Linux 12, 13
 * Windows 11
 
 ### Dependencies

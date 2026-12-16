@@ -1,6 +1,6 @@
 
 import dashboard from "../dashboard.ts";
-import Terminal from "@xterm/xterm";
+import {Terminal} from "@xterm/xterm";
 
 const ui_compose_containers = function ui_compose_containers():void {
     const compose_containers:section_compose_containers = {
@@ -230,13 +230,11 @@ const ui_compose_containers = function ui_compose_containers():void {
                         if (typeof Terminal === "undefined") {
                             setTimeout(dashboard_sections_composeContainers_init_shell, 200);
                         } else {
-                            // @ts-expect-error - xterm has not updated their types to reflect Terminal is a constructor
                             dashboard.sections["compose-containers"].shell = new Terminal({
                                 cols: dashboard.sections["compose-containers"].cols,
-                                cursorBlink: true,
+                                cursorBlink: false,
                                 cursorStyle: "underline",
-                                disableStdin: false,
-                                readonly: true,
+                                disableStdin: true,
                                 rows: dashboard.sections["compose-containers"].rows,
                                 theme: {
                                     background: "#222",
