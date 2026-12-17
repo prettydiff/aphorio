@@ -60,5 +60,5 @@
     },
     "types": "/lib/typescript",
     "type": "module",
-    "version": "0.7.4"
+    "version": "0.1.0"
 }
