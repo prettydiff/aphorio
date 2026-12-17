@@ -217,6 +217,11 @@ const connection = function transmit_connection(this:core_server_instance, TLS_s
                                             cols: (Number.isNaN(cols) === true)
                                                 ? 199
                                                 : cols,
+                                            handler: function transmit_connection_extend_hash_terminalHandler(output:string):void {
+                                                if (socket.common.status === "open") {
+                                                    send(output, socket, 1);
+                                                }
+                                            },
                                             rows: (Number.isNaN(rows) === true)
                                                 ? 50
                                                 : rows,

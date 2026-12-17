@@ -219,6 +219,7 @@ declare global {
 
     interface config_terminal {
         cols: number;
+        handler: (output:string) => void;
         rows: number;
         shell: string;
     }

@@ -5,11 +5,10 @@ import directory from "../utilities/directory.ts";
 import file from "../utilities/file.ts";
 import log from "../core/log.ts";
 import ports_application from "./ports_application.ts";
+import pty from "../utilities/pty.ts";
 import send from "../transmit/send.ts";
 import spawn from "../core/spawn.ts";
 import vars from "../core/vars.ts";
-
-import { spawn as spawn_shell } from "@lydell/node-pty";
 
 // cspell: words opencontainers
 
@@ -361,9 +360,6 @@ const docker:core_module_docker = {
             const shell:string = (process.env.SHELL === undefined)
                     ? vars.environment.terminal[0]
                     : process.env.SHELL,
-                close = function services_docker_shell_close():void {
-                    docker.shell.kill();
-                },
                 out = function services_docker_shell_out(output:string):void {
                     if ((/command complete$/).test(output) === true) {
                         docker.shell.write("\u0008\u0008\u0008\u0008\u0008\u0008\u0008\u0008\u0008\u0008\u0008\u0008\u0008\u0008\u0008\u0008");
@@ -386,15 +382,12 @@ const docker:core_module_docker = {
                         service: "services_compose_out"
                     });
                 };
-            docker.shell = spawn_shell(shell, [], {
+            pty({
                 cols: 80,
-                cwd: vars.path.project,
-                env: process.env,
-                name: "compose-containers",
-                rows: 10
-            });
-            docker.shell.onData(out);
-            docker.shell.onExit(close);
+                handler: out,
+                rows: 10,
+                shell: shell
+            }, "compose-containers", null);
         }
     },
     variables: function services_docker_variables(variables:store_string, socket:socket):void {

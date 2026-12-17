@@ -1,7 +1,7 @@
 
 
 import dashboard from "../dashboard.ts";
-import {Terminal} from "@xterm/xterm";
+import Terminal from "@xterm/xterm";
 
 const ui_terminal = function ui_terminal():void {
     const terminal:section_terminal = {
@@ -97,6 +97,7 @@ const ui_terminal = function ui_terminal():void {
                     scheme:"ws"|"wss" = (encryption === "open")
                         ? "ws"
                         : "wss";
+                // @ts-expect-error - xterm has not updated their types to reflect Terminal is a constructor
                 dashboard.sections["terminal"].item = new Terminal({
                     cols: dashboard.sections["terminal"].cols,
                     cursorBlink: true,
