@@ -356,7 +356,7 @@ const docker:core_module_docker = {
     },
     shell: null,
     shell_start: function services_docker_shell():void {
-        if (vars.options.mode === "demo" && (vars.os.main.process.admin === true || process.platform === "win32")) {
+        if (vars.options.mode !== "demo" && (vars.os.main.process.admin === true || process.platform === "win32")) {
             const shell:string = (process.env.SHELL === undefined)
                     ? vars.environment.terminal[0]
                     : process.env.SHELL,
@@ -387,7 +387,9 @@ const docker:core_module_docker = {
                 handler: out,
                 rows: 10,
                 shell: shell
-            }, "compose-containers", null);
+            }, "compose-containers", function services_docker_shell_callback(shell:Bun.Terminal|shell_pty):void {
+                docker.shell = shell as shell_pty;
+            });
         }
     },
     variables: function services_docker_variables(variables:store_string, socket:socket):void {
