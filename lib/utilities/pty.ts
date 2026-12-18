@@ -28,19 +28,22 @@ const pty = function utilities_pty(config:config_terminal, hash:string, callback
             pty = new Bun.Terminal({
                 cols: config.cols,
                 data: handler,
+                exit: function utilities_pty_bunExit():void {
+                    pty_spawn.kill();
+                },
                 name: hash,
                 rows: config.rows
-            });
-        const pty_spawn:Bun.Subprocess = Bun.spawn([config.shell], {
-            terminal: pty,
-            env: {
-                ...process.env,
-                TERM: "xterm-256color"
-            },
-            onExit() {
-                pty.close();
-            }
-        }) as Bun.Subprocess;
+            }),
+            pty_spawn:Bun.Subprocess = Bun.spawn([config.shell], {
+                terminal: pty,
+                env: {
+                    ...process.env,
+                    TERM: "xterm-256color"
+                },
+                onExit() {
+                    pty.close();
+                }
+            }) as Bun.Subprocess;
         if (callback !== null) {
             callback(pty, pty_spawn.pid);
         }

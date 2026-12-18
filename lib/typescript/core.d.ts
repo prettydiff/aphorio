@@ -1,6 +1,10 @@
 
 // cspell: words Perc, procs, serv, stcp, sudp, volu
 
+interface core_bun_terminal extends Bun.Terminal {
+    kill?: () => void;
+}
+
 interface core_compose_commands {
     activate: string;
     add: string;

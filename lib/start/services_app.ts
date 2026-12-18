@@ -131,22 +131,24 @@ const services_app = function start_servicesApp(complete_tasks:(task:type_start_
                                 index_code:number = 0,
                                 reg_colon:RegExp = null,
                                 reg_as:RegExp = null;
-                            do {
-                                index_service = index_service - 1;
-                                index_code = len_code;
-                                // find files referencing this service by name
+                            if (index_service > 0 && len_code > 0) {
                                 do {
-                                    index_code = index_code - 1;
-                                    reg_colon = new RegExp(`:\\s*${vars.environment.services_app[index_service].name}`);
-                                    reg_as = new RegExp(`as\\s+${vars.environment.services_app[index_service].name}`);
-                                    if (reg_colon.test(code[keys_code[index_code]]) === true || reg_as.test(code[keys_code[index_code]]) === true || code[keys_code[index_code]].includes(`"${vars.environment.services_app[index_service].name}"`) === true) {
-                                        vars.environment.services_app[index_service].files.push(keys_code[index_code].replace(process_path, vars.path.sep));
-                                    }
-                                } while (index_code > 0);
+                                    index_service = index_service - 1;
+                                    index_code = len_code;
+                                    // find files referencing this service by name
+                                    do {
+                                        index_code = index_code - 1;
+                                        reg_colon = new RegExp(`:\\s*${vars.environment.services_app[index_service].name}`);
+                                        reg_as = new RegExp(`as\\s+${vars.environment.services_app[index_service].name}`);
+                                        if (reg_colon.test(code[keys_code[index_code]]) === true || reg_as.test(code[keys_code[index_code]]) === true || code[keys_code[index_code]].includes(`"${vars.environment.services_app[index_service].name}"`) === true) {
+                                            vars.environment.services_app[index_service].files.push(keys_code[index_code].replace(process_path, vars.path.sep));
+                                        }
+                                    } while (index_code > 0);
 
-                                // find all type dependencies
-                                dependency([vars.environment.services_app[index_service].code, ""], vars.environment.services_app[index_service].dependencies);
-                            } while (index_service > 0);
+                                    // find all type dependencies
+                                    dependency([vars.environment.services_app[index_service].code, ""], vars.environment.services_app[index_service].dependencies);
+                                } while (index_service > 0);
+                            }
                             complete_tasks("services_app");
                         }
                     };
