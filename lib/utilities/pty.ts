@@ -25,7 +25,7 @@ const pty = function utilities_pty(config:config_terminal, hash:string, callback
         const handler = function utilities_pty_bunHandler(term:Bun.Terminal, output:Uint8Array<ArrayBuffer>):void {
                 config.handler(output.toString());
             },
-            pty = new Bun.Terminal({
+            pty:core_bun_terminal = new Bun.Terminal({
                 cols: config.cols,
                 data: handler,
                 exit: function utilities_pty_bunExit():void {
@@ -44,6 +44,7 @@ const pty = function utilities_pty(config:config_terminal, hash:string, callback
                     pty.close();
                 }
             }) as Bun.Subprocess;
+        pty.kill = pty.close;
         if (callback !== null) {
             callback(pty, pty_spawn.pid);
         }
