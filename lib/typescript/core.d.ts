@@ -446,7 +446,6 @@ interface core_vars_options {
     "browser": string;
     "delay-intervals": number;
     "delay-time": number;
-    "feature": type_dashboard_features | "";
     "list": string;
     "mode": type_mode;
     "no-color": boolean;
@@ -461,8 +460,8 @@ interface core_vars_path {
     cgroup: string;
     compose: string;
     compose_empty: string;
-    node: string;
     project: string;
+    runtime: string;
     sep: "/" | "\\";
     servers: string;
 }

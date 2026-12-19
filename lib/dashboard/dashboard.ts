@@ -119,8 +119,8 @@ const dashboard:dashboard = {
                 "cgroup": "",
                 "compose": "",
                 "compose_empty": "",
-                "node": "",
                 "project": "",
+                "runtime": "",
                 "sep": "/",
                 "servers": ""
             },

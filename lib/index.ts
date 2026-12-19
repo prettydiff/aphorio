@@ -17,11 +17,7 @@ function index():void {
             value:string = null;
         const modes:type_mode[] = ["certificate", "demo", "server", "test-dashboard", "test-performance", "test-proxy"],
             assign = function index_assign(key:type_options, value:string):void {
-                if (key === "feature") {
-                    if (vars.environment.features[value as type_dashboard_features] !== undefined) {
-                        vars.options.feature = value as type_dashboard_features;
-                    }
-                } else if (key === "mode" && modes.includes(value as type_mode) === true) {
+                if (key === "mode" && modes.includes(value as type_mode) === true) {
                     vars.options.mode = value as type_mode;
                 } else if (typeof vars.options[key] === "number") {
                     const numb:number = Number(value);
@@ -50,8 +46,8 @@ function index():void {
         }
         do {
             index = index - 1;
-            if (process.argv[index].includes(`${vars.path.sep}node`) === true && vars.path.node === "") {
-                vars.path.node = process.argv[index];
+            if ((process.argv[index].includes(`${vars.path.sep}node`) === true || process.argv[index].includes(`${vars.path.sep}bun`) === true) && vars.path.runtime === "") {
+                vars.path.runtime = process.argv[index];
             } else if (process.argv[index].includes(`${vars.path.sep}lib${vars.path.sep}index.ts`) === true && vars.path.project === "") {
                 process_path = process.argv[index].replace(`lib${vars.path.sep}index.ts`, "");
             } else {

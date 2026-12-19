@@ -48,7 +48,8 @@
         "test-performance-node": "node ./lib/index.ts mode:test-performance",
         "test-proxy-bun":        "bun ./lib/index.ts mode:test-proxy",
         "test-proxy-node":       "node ./lib/index.ts mode:test-proxy",
-        "tsc":                   "node ./node_modules/typescript/bin/tsc --pretty"
+        "tsc-bun":               "bun ./node_modules/typescript/bin/tsc --pretty",
+        "tsc-node":              "node ./node_modules/typescript/bin/tsc --pretty"
     },
     "types": "/lib/typescript",
     "type": "module",

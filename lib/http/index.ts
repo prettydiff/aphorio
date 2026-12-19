@@ -44,7 +44,7 @@ const http = function http(config:config_http, socket:socket):void {
         file.stat({
             // fs absolute
             callback: stat_callback,
-            location: path_resource,
+            location: decodeURIComponent(path_resource),
             no_file: null,
             section: "servers-web"
         });

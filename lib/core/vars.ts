@@ -269,7 +269,6 @@ const vars:core_vars = {
             "browser": "",
             "delay-intervals": 250,
             "delay-time": 50,
-            "feature": "",
             "list": "",
             "mode": "server",
             "no-color": false,
@@ -372,8 +371,8 @@ const vars:core_vars = {
             cgroup: "",
             compose: "",
             compose_empty: "",
-            node: "",
             project: "",
+            runtime: "",
             sep: "/",
             servers: ""
         },
