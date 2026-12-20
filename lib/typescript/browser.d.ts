@@ -286,7 +286,7 @@ declare global {
     }
 
     interface module_remote {
-        delay: (config:test_browserItem) => void;
+        delay: (config:test_item_browser) => void;
         domFailure: boolean;
         // eslint-disable-next-line max-params
         error: (message:string, source:string, line:number, col:number, error:Error) => void;

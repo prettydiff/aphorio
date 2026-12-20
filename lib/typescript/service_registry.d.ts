@@ -325,7 +325,7 @@ interface services_test_browser {
     result: test_assert[];
     store: type_test_primitive;
     suite_name: string;
-    test: test_browserItem;
+    test: test_item_browser;
 }
 // Test automation messaging to the browser
 

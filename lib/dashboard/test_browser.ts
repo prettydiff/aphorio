@@ -5,7 +5,7 @@ const test_browser = function testBrowser(socketData:socket_data):void {
     const remote:module_remote = {
 
         /* Executes the delay test unit if a given test has a delay property */
-        delay: function testBrowser_delay(config:test_browserItem):void {
+        delay: function testBrowser_delay(config:test_item_browser):void {
             let a:number = 0;
             const delay:number = 0,
                 maxTries:number = 0,

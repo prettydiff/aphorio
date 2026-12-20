@@ -42,14 +42,6 @@ interface test_browserEvent {
     value?: string;
 }
 
-interface test_browserItem {
-    delay?: test_assertion_dom;
-    event_index?: number;
-    interaction: test_browserEvent[];
-    name: string;
-    unit: test_assertion_dom[];
-}
-
 interface test_command_format {
     csv: () => string[][];
     json: () => object;
@@ -96,6 +88,14 @@ interface test_event {
 interface test_item_dom {
     delay?: test_assertion_dom;
     interaction: test_event[];
+    name: string;
+    unit: test_assertion_dom[];
+}
+
+interface test_item_browser {
+    delay?: test_assertion_dom;
+    event_index?: number;
+    interaction: test_browserEvent[];
     name: string;
     unit: test_assertion_dom[];
 }
