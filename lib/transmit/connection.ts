@@ -10,7 +10,6 @@ import log from "../core/log.ts";
 import node from "../core/node.ts";
 import message_handler from "./messageHandler.ts";
 import send from "./send.ts";
-import server_halt from "../server/server_halt.ts";
 import socket_extension from "./socket_extension.ts";
 import terminal from "../services/terminal.ts";
 import vars from "../core/vars.ts";
@@ -129,7 +128,6 @@ const connection = function transmit_connection(this:core_server_instance, TLS_s
                                 proxy: null,
                                 role: "server",
                                 server: server_id,
-                                single_socket: server.single_socket,
                                 socket: socket,
                                 type_primary: (websocket === true)
                                     ? "ws"
@@ -146,18 +144,6 @@ const connection = function transmit_connection(this:core_server_instance, TLS_s
                                 socket.on("timeout", function transmit_connection_extend_hash_dataHTTP_timeout():void {
                                     socket.destroy();
                                 });
-                            }
-                            if (server.single_socket === true) {
-                                const terminate = function transmit_connection_extend_hash_dataHTTP_terminate(this:socket):void {
-                                        this.destroy();
-                                        server_halt({
-                                            action: "destroy",
-                                            server: vars.data.server[this.common.server_hash].config
-                                        }, null);
-                                    };
-                                socket.on("close", terminate);
-                                socket.on("end", terminate);
-                                socket.on("error", terminate);
                             }
                             socket.on("data", function transmit_connection_extend_hash_dataHTTP_data(this:socket, data:Buffer):void {
                                 http_segment({
@@ -198,12 +184,6 @@ const connection = function transmit_connection(this:core_server_instance, TLS_s
                             headers.push("");
                             headers.push("");
                             socket.write(headers.join("\r\n"));
-                            if (server.single_socket === true || server.temporary === true) {
-                                const security:"open"|"secure" = (socket.encrypted === true)
-                                    ? "secure"
-                                    : "open";
-                                vars.data_store.server[server_id].server_object[security].removeAllListeners();
-                            }
                             if (localFlag === true) {
                                 if (config_http.websocket_type === "dashboard-terminal" && config_http.query.includes("shell") === true) {
                                     const params:string[] = config_http.query.split("&"),
@@ -631,7 +611,6 @@ const connection = function transmit_connection(this:core_server_instance, TLS_s
                             proxy: null,
                             role: "server",
                             server: server_id,
-                            single_socket: server.single_socket,
                             socket: socket,
                             type_primary: (websocket === true)
                                 ? "ws"

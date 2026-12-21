@@ -89,12 +89,6 @@ interface supplemental_server_config {
     encryption: type_encryption;
     id?: string;
     message_segmentation: number;
-    method?: {
-        delete?: supplemental_server_method;
-        patch?: supplemental_server_method;
-        post?: supplemental_server_method;
-        put?: supplemental_server_method;
-    };
     mutual_tls: boolean;
     name: string;
     ports: core_server_ports;
@@ -105,8 +99,6 @@ interface supplemental_server_config {
     redirect_domain?: {
         [key:string]: type_redirect_domain;
     };
-    single_socket?: boolean;
-    temporary?: boolean;
     upgrade: boolean;
 }
 

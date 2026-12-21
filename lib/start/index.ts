@@ -86,8 +86,6 @@ const start = function start(process_path:string):void {
                             open: vars.options["port-open"],
                             secure: vars.options["port-secure"]
                         },
-                        single_socket: false,
-                        temporary: false,
                         upgrade: false
                     };
                     server_create({

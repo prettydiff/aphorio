@@ -131,13 +131,9 @@ const server_create = function services_serverCreate(data:services_server_action
                         }
                     };
                     // 2. save server data
-                    if (config.single_socket === true || config.temporary === true) {
+                    save(function services_serverCreate_writeConfig():void {
                         complete("config");
-                    } else {
-                        save(function services_serverCreate_writeConfig():void {
-                            complete("config");
-                        }, "servers-web");
-                    }
+                    }, "servers-web");
                 } else {
                     log.application({
                         error: new Error(),

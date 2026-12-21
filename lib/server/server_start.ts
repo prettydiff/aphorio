@@ -122,18 +122,7 @@ const server_start = function server_start(id:string, callback:(name:string) => 
     }
 
     if (vars.data.server[id].config.encryption === "open") {
-        if (vars.data.server[id].config.single_socket === true || vars.data.server[id].config.temporary === true) {
-            file.remove({
-                callback: function server_start_starterOpen():void {
-                    open(null);
-                },
-                exclusions: null,
-                location: vars.path.servers + id,
-                section: "servers-web"
-            });
-        } else {
-            open(null);
-        }
+        open(null);
     } else {
         // for TLS must read the cert chain first
         let count:number = 0,
@@ -160,16 +149,7 @@ const server_start = function server_start(id:string, callback:(name:string) => 
                         }
                         open(https);
                     };
-                    if (vars.data.server[id].config.single_socket === true || vars.data.server[id].config.temporary === true) {
-                        file.remove({
-                            callback: starter,
-                            exclusions: null,
-                            location: vars.path.servers + id,
-                            section: "servers-web"
-                        });
-                    } else {
-                        starter();
-                    }
+                    starter();
                 }
             },
             stat_callback = function server_start_statCallback(error:node_error):void {

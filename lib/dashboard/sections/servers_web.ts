@@ -168,16 +168,16 @@ const ui_servers_web = function ui_servers_web():void {
                                 : "Optional",
                             keys:string[] = (config.name === null)
                                 ? Object.keys(serverData)
-                                : (serverData[config.name as "method"] === null || serverData[config.name as "method"] === undefined)
+                                : (serverData[config.name as "block_list"] === null || serverData[config.name as "block_list"] === undefined)
                                     ? []
-                                    : Object.keys(serverData[config.name as "method"]);
+                                    : Object.keys(serverData[config.name as "block_list"]);
                         let value:string = null,
                             redirect:type_redirect_domain = null,
                             indexActual:number = keys.length,
                             indexSupported:number = 0,
                             pass:boolean = true;
                         if (config.name !== null) {
-                            if (serverData[config.name as "method"] === null) {
+                            if (serverData[config.name as "block_list"] === null) {
                                 if (config.required_name === true) {
                                     populate(false, `${requirement_parent} property '${config.name}' is null, but is required.`);
                                 } else {
@@ -185,7 +185,7 @@ const ui_servers_web = function ui_servers_web():void {
                                 }
                                 return;
                             }
-                            if (serverData[config.name as "method"] === undefined) {
+                            if (serverData[config.name as "block_list"] === undefined) {
                                 if (config.required_name === true) {
                                     populate(false, `${requirement_parent} property '${config.name}' is undefined, but is required.`);
                                 } else {
@@ -198,7 +198,7 @@ const ui_servers_web = function ui_servers_web():void {
                             do {
                                 indexActual = indexActual - 1;
                                 indexSupported = config.supported.length;
-                                value = (serverData[config.name as "method"] === undefined || serverData[config.name as "method"] === null)
+                                value = (serverData[config.name as "block_list"] === undefined || serverData[config.name as "block_list"] === null)
                                     ? null
                                     // @ts-expect-error - The following line forces an implicit any, but we don't care because we are only evaluating for data type not value or assignment
                                     : serverData[config.name][keys[indexActual]];
@@ -239,34 +239,11 @@ const ui_servers_web = function ui_servers_web():void {
                                     }
                                 }
                                 if (indexSupported > 0) {
-                                    let upper:string = null,
-                                        key:string = null;
+                                    let upper:string = null;
                                     do {
                                         indexSupported = indexSupported - 1;
                                         upper = config.supported[indexSupported].toUpperCase();
                                         if (keys[indexActual] === config.supported[indexSupported] || (keys[indexActual] === upper && config.name === "method")) {
-                                            if (config.name === "method") {
-                                                key = (keys[indexActual] === upper)
-                                                    ? upper
-                                                    : config.supported[indexSupported];
-                                                if (typeof serverData.method[key as "delete"].address !== "string") {
-                                                    populate(false, `Property method.${key}.address must be a string.`);
-                                                } else {
-                                                    delete serverData.method[key as "delete"].address;
-                                                }
-                                                if (typeof serverData.method[key as "delete"].port !== "number" || serverData.method[key as "delete"].port > 65535) {
-                                                    populate(false, `Property method.${key}.port must be an integer less than 65536.`);
-                                                } else {
-                                                    delete serverData.method[key as "delete"].port;
-                                                }
-                                                delete serverData.method[key as "delete"];
-                                                if (keys.includes("delete") === true) {
-                                                    keys.splice(keys.indexOf("delete"), 1);
-                                                }
-                                                if (keys.length > 0) {
-                                                    populate(false, `Property method.${key} contains unsupported child properties.`);
-                                                }
-                                            }
                                             keys.splice(indexActual, 1);
                                             config.supported.splice(indexSupported, 1);
                                             indexActual = indexActual - 1;
@@ -437,22 +414,6 @@ const ui_servers_web = function ui_servers_web():void {
                     supported: [],
                     type: "array"
                 });
-                // single_socket
-                if (typeof serverData.single_socket === "boolean") {
-                    populate(true, "Optional property 'single_socket' has boolean type value.");
-                } else if (serverData.single_socket === null || serverData.single_socket === undefined) {
-                    populate(true, "Optional property 'single_socket' is either null or undefined.");
-                } else {
-                    populate(false, "Optional property 'single_socket' expects a boolean type value.");
-                }
-                // temporary
-                if (typeof serverData.temporary === "boolean") {
-                    populate(true, "Optional property 'temporary' has boolean type value.");
-                } else if (serverData.temporary === null || serverData.temporary === undefined) {
-                    populate(true, "Optional property 'temporary' is either null or undefined.");
-                } else {
-                    populate(false, "Optional property 'temporary' expects a boolean type value.");
-                }
                 // upgrade
                 if (typeof serverData.upgrade === "boolean") {
                     populate(true, "Property 'upgrade' has boolean type value.");

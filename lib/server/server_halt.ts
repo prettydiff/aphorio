@@ -30,9 +30,7 @@ const server_halt = function services_serverHalt(data:services_server_action, ca
             time: Date.now()
         });
     } else {
-        const single_socket:boolean = vars.data.server[id].config.single_socket,
-            temporary:boolean = vars.data.server[id].config.temporary,
-            encryption:type_encryption = vars.data.server[id].config.encryption,
+        const encryption:type_encryption = vars.data.server[id].config.encryption,
             complete = function services_serverHalt_complete():void {
                 const actionText:string = (data.action.charAt(data.action.length - 1) === "e")
                     ? `${data.action}d`
@@ -135,10 +133,7 @@ const server_halt = function services_serverHalt(data:services_server_action, ca
                 }
             };
         let count_server:number = 0;
-        
-        if (single_socket === true || temporary === true) {
-            data.action = "destroy";
-        }
+
         // 1. Disable the servers and kill their sockets
         if (encryption === "both") {
             if (vars.data_store.server[id].server_object.open !== null) {

@@ -178,23 +178,6 @@ const ui_shared_services = function ui_shared_services():void {
                                     output[output.length - 1] = output[output.length - 1].replace(/,$/, "");
                                     output.push("},");
                                 },
-                                methods = function dashboard_shareServices_details_serversWeb_methods():void {
-                                    if (serverData.method !== null && serverData.method !== undefined) {
-                                        const keys:string[] = Object.keys(serverData.method),
-                                            len:number = keys.length;
-                                        keys.sort();
-                                        if (len > 0) {
-                                            output.push("\"method\": {");
-                                            keys.forEach(function dashboard_commonDetails_value_methods_key(key:string) {
-                                                output.push(`    "${key.toLowerCase()}: {`);
-                                                output.push(`        "address": "${serverData.method[key as "delete"].address}",`);
-                                                output.push(`        "port": ${serverData.method[key as "delete"].address}`);
-                                                output.push("    }");
-                                            });
-                                            output.push("},");
-                                        }
-                                    }
-                                },
                                 sanitize = function dashboard_shareServices_details_serversWeb_sanitize(input:string):string {
                                     return input.replace(/\\/g, "\\\\").replace(/"/g, "\\\"");
                                 },
@@ -260,7 +243,6 @@ const ui_shared_services = function ui_shared_services():void {
                                 output.push("\"encryption\": \"both\",");
                             }
                             output.push(`"id": "${serverData.id}",`);
-                            methods();
                             if (newFlag === true) {
                                 output.push("\"message_segmentation\": 1e6,");
                             } else {
@@ -298,20 +280,6 @@ const ui_shared_services = function ui_shared_services():void {
                             }
                             if (serverData.redirect_domain !== undefined && serverData.redirect_domain !== null) {
                                 object("redirect_domain");
-                            }
-                            if (serverData.single_socket !== undefined && serverData.single_socket !== null) {
-                                if (serverData.single_socket === true) {
-                                    output.push("\"single_socket\": true,");
-                                } else {
-                                    output.push("\"single_socket\": false,");
-                                }
-                            }
-                            if (serverData.temporary !== undefined && serverData.temporary !== null) {
-                                if (serverData.temporary === true) {
-                                    output.push("\"temporary\": true,");
-                                } else {
-                                    output.push("\"temporary\": false,");
-                                }
                             }
                             if (typeof serverData.upgrade === "boolean") {
                                 output.push(`"upgrade": ${serverData.upgrade}`);

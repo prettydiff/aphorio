@@ -68,7 +68,6 @@ const http_client = function http_client(config:transmit_http_client):socket {
             server: (vars.options.mode === "test-proxy")
                 ? vars.test.servers[0].id
                 : vars.id.dashboard_server,
-            single_socket: false,
             socket: socket,
             type_primary: "http",
             type_secondary: config.type,

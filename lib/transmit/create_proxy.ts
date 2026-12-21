@@ -3,7 +3,6 @@ import http_parse from "../http/http_parse.ts";
 import log from "../core/log.ts";
 import node from "../core/node.ts";
 import socket_extension from "./socket_extension.ts";
-import server_halt from "../server/server_halt.ts";
 import vars from "../core/vars.ts";
 
 const create_proxy = function transmit_createProxy(config:config_proxy_create):void {
@@ -41,18 +40,6 @@ const create_proxy = function transmit_createProxy(config:config_proxy_create):v
                     config.socket.on("timeout", function transmit_connection_extend_hash_dataHTTP_timeout():void {
                         config.socket.destroy();
                     });
-                }
-                if (vars.data.server[config.server_hash].config.single_socket === true) {
-                    const terminate = function transmit_connection_extend_hash_dataHTTP_terminate(this:socket):void {
-                        this.destroy();
-                        server_halt({
-                            action: "destroy",
-                            server: vars.data.server[this.common.server_hash].config
-                        }, null);
-                    };
-                    config.socket.on("close", terminate);
-                    config.socket.on("end", terminate);
-                    config.socket.on("error", terminate);
                 }
                 if (typeof config.socket.http.rule_method !== "string" || config.socket.http.rule_method.length < 3 || config.socket.http.rule_method === config.config_http.method) {
                     config.socket.http.rule_method = null;
@@ -139,7 +126,6 @@ const create_proxy = function transmit_createProxy(config:config_proxy_create):v
             proxy: proxy,
             role: "server",
             server: config.server_hash,
-            single_socket: false,
             socket: config.socket,
             type_primary: (config.config_http.websocket_key === "")
                 ? "http"
@@ -155,7 +141,6 @@ const create_proxy = function transmit_createProxy(config:config_proxy_create):v
             proxy: config.socket,
             role: "client",
             server: config.server_hash,
-            single_socket: false,
             socket: proxy,
             type_primary: (config.config_http.websocket_key === "")
                 ? "http"

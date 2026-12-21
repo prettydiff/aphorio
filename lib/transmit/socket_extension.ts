@@ -6,7 +6,6 @@ import message_handler from "./messageHandler.ts";
 import message_inspection from "../services/message_inspection.ts";
 import receiver from "./receiver.ts";
 import send from "./send.ts";
-import server_halt from "../server/server_halt.ts";
 import socket_list_build from "./socket_list_build.ts";
 import vars from "../core/vars.ts";
 
@@ -295,22 +294,9 @@ const socket_extension = function transmit_socketExtension(config:config_socket_
                 }
             }
             config.socket.common.status = "open"; // sets the status flag for the socket
-            if (config.single_socket === true) {
-                const death = function transmit_socketExtension_death(this:socket):void {
-                    this.destroy();
-                    server_halt({
-                        action: "destroy",
-                        server: vars.data.server[this.common.server_hash].config
-                    }, null);
-                };
-                config.socket.on("close", death);
-                config.socket.on("end", death);
-                config.socket.on("error", death);
-            } else {
-                config.socket.on("close", closed);
-                config.socket.on("end", ended);
-                config.socket.on("error", end_error);
-            }
+            config.socket.on("close", closed);
+            config.socket.on("end", ended);
+            config.socket.on("error", end_error);
         } else {
             config.socket.on("close", closed);
             config.socket.on("end", ended);

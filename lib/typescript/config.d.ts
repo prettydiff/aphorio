@@ -254,7 +254,6 @@ declare global {
         proxy: socket;
         role: "client"|"server";
         server: string;
-        single_socket: boolean;
         socket: socket;
         type_primary: "http" | "ws";
         type_secondary: string;
