@@ -10,6 +10,7 @@ import log from "../core/log.ts";
 import node from "../core/node.ts";
 import message_handler from "./messageHandler.ts";
 import send from "./send.ts";
+import server_halt from "../server/server_halt.ts";
 import socket_extension from "./socket_extension.ts";
 import terminal from "../services/terminal.ts";
 import vars from "../core/vars.ts";
