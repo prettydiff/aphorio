@@ -134,7 +134,6 @@ const dashboard:dashboard = {
             "runtime": "",
             "runtime_version": "",
             "server": {},
-            "services_app": [],
             "sockets": {
                 "tcp": [],
                 "time": 0,

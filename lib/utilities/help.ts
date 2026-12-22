@@ -27,7 +27,7 @@ const help = function utilities_help():void {
     term("certificate", "Certificate mode tells the application to generate new certificates for a specified server id and then immediately exits.");
     term("demo", "Executes the application demo mode.  Demo mode cripples many features of the application and uses false static data as a means of public interaction.");
     term("server", "Server mode is the default operating mode that provides no shell interaction, executes all supported services, and provides the dashboard for display in a web browser.");
-    term("shell", "Shell mode instructs the application to accept shell interaction.  In most cases this means executing information for a content feature and presenting that information to the shell before exiting.");
+    // term("shell", "Shell mode instructs the application to accept shell interaction.  In most cases this means executing information for a content feature and presenting that information to the shell before exiting.");
     term("test", "Runs the application in test mode.  Test mode launches a dashboard on random ports and executes interactions in the browser.");
 
     heading("");

@@ -48,7 +48,6 @@ interface services_dashboard_open {
     runtime: string;
     runtime_version: string;
     server: services_server_update;
-    services_app: core_service_internal[];
     sockets: services_socket_application;
     start_date: number;
     stats: services_statistics_data;

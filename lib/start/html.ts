@@ -13,7 +13,6 @@ import ui_os_machine from "../dashboard/sections/os_machine.ts";
 import ui_ports_application from "../dashboard/sections/ports_application.ts";
 import ui_processes from "../dashboard/sections/processes.ts";
 import ui_servers_web from "../dashboard/sections/servers_web.ts";
-import ui_services_app from "../dashboard/sections/services_app.ts";
 import ui_services_os from "../dashboard/sections/services_os.ts";
 import ui_sockets_application_tcp from "../dashboard/sections/sockets_application_tcp.ts";
 import ui_sockets_application_udp from "../dashboard/sections/sockets_application_udp.ts";
@@ -94,7 +93,6 @@ const html = function start_html(complete_tasks:(task:type_start_primary_tasks) 
                         }
                         total_script = `${chart + xterm}const universal={bytes:${universal.bytes.toString()},bytes_long:${universal.bytes_long.toString()},bytes_numb:${universal.bytes_numb.toString()},capitalize:${universal.capitalize.toString()},commas:${universal.commas.toString()},dateTime:${universal.dateTime.toString()},time_elapsed:${universal.time_elapsed.toString()}};(${script}(${core.toString()}));`;
                         vars.environment.dashboard_page = vars.environment.dashboard_page
-                            .replace(/Server Management Dashboard/g, `${vars.environment.name.capitalize()} Dashboard `)
                             .replace("replace_javascript", total_script)
                             .replace("<style type=\"text/css\"></style>", `<style type="text/css">${vars.environment.css_complete + xterm_css}</style>`);
                         complete_tasks("html");
@@ -129,7 +127,6 @@ const html = function start_html(complete_tasks:(task:type_start_primary_tasks) 
                     "ports-application": ui_ports_application,
                     "processes": ui_processes,
                     "servers-web": ui_servers_web,
-                    "services-app": ui_services_app,
                     "services-os": ui_services_os,
                     "sockets-application-tcp": ui_sockets_application_tcp,
                     "sockets-application-udp": ui_sockets_application_udp,

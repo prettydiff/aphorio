@@ -12,6 +12,65 @@ const services_app = function start_servicesApp(complete_tasks:(task:type_start_
                     code:store_string = {},
                     definitions:core_services_internal_dependency = {},
                     keys_code:string[] = [],
+                    model:core_service_internal[] = [],
+                    html = function start_servicesApp_task_callbackDirectory_html():void {
+                        const len_model:number = model.length,
+                            output:string[] = [];
+                        let index_model:number = 0,
+                            index_keys:number = 0,
+                            keys:string[] = null,
+                            len_keys:number = 0;
+                        output.push("<section>");
+                        output.push("<h3>Table of Contents</h3>");
+                        output.push("<ol>");
+                        do {
+                            output.push(`<li><a href="#${model[index_model].name}">${model[index_model].name}</a></li>`);
+                            index_model = index_model + 1;
+                        } while (index_model < len_model);
+                        output.push("</ol>");
+                        output.push("</section>");
+                        index_model = 0;
+                        do {
+                            keys = Object.keys(model[index_model].dependencies);
+                            len_keys = keys.length;
+                            output.push(`<section id="${model[index_model].name}">`);
+                            output.push(`<h3>${model[index_model].name}</h3>`);
+                            output.push(`<p>${model[index_model].description}</p>`);
+                            output.push(`<p><code>${model[index_model].code}</code></p>`);
+                            if (len_keys > 0) {
+                                index_keys = 0;
+                                output.push("<section>");
+                                output.push("<h4>Type Dependencies</h4>");
+                                do {
+                                    output.push(`<p><strong>${keys[index_keys]}</strong> - <em>${model[index_model].dependencies[keys[index_keys]][1]}</em><code>${model[index_model].dependencies[keys[index_keys]][0]}</code></p>`);
+                                    index_keys = index_keys + 1;
+                                } while (index_keys < len_keys);
+                                output.push("</section>");
+                            }
+                            index_keys = 0;
+                            len_keys = model[index_model].files.length;
+                            output.push("<section>");
+                            output.push("<h4>References</h4>");
+                            output.push(`<p>Service <strong>${model[index_model].name}</strong> referenced in <em>${len_keys}</em> files.</p>`);
+                            output.push("<ul>");
+                            do {
+                                output.push(`<li>${model[index_model].files[index_keys]}</li>`);
+                                index_keys = index_keys + 1;
+                            } while (index_keys < len_keys);
+                            output.push("</ul>");
+                            output.push("</section>");
+                            output.push("</section>");
+                            index_model = index_model + 1;
+                        } while (index_model < len_model);
+                        file.write({
+                            callback: function start_servicesApp_task_callbackDirectory_html_write():void {
+                                complete_tasks("services_app");
+                            },
+                            contents: output.join("\n"),
+                            location: `${process_path}test-dashboard${vars.path.sep}services_app.html`,
+                            section: "startup"
+                        });
+                    },
                     // reads a file
                     read = function start_servicesApp_task_callbackDirectory_read(file:Buffer, location:string):void {
                         count = count - 1;
@@ -30,7 +89,7 @@ const services_app = function start_servicesApp(complete_tasks:(task:type_start_
                                             files: [],
                                             name: name
                                         };
-                                        vars.environment.services_app.push(service);
+                                        model.push(service);
                                         definitions[name] = [services[index], location.replace(process_path, vars.path.sep)];
                                     },
                                     len:number = services.length - 1;
@@ -117,9 +176,9 @@ const services_app = function start_servicesApp(complete_tasks:(task:type_start_
                                                         name = name.slice(0, name.indexOf("["));
                                                     }
                                                     if (dep[name] === undefined) {
-                                                        dep[name] = definitions[name];
                                                         if (definitions[name] !== undefined) {
-                                                            dependency(definitions[name], dep);
+                                                            dep[name] = definitions[name];
+                                                            start_servicesApp_task_callbackDirectory_read_dependency(definitions[name], dep);
                                                         }
                                                     }
                                                 }
@@ -127,7 +186,7 @@ const services_app = function start_servicesApp(complete_tasks:(task:type_start_
                                         }
                                     } while (index_lines > 0);
                                 };
-                            let index_service:number = vars.environment.services_app.length,
+                            let index_service:number = model.length,
                                 index_code:number = 0,
                                 reg_colon:RegExp = null,
                                 reg_as:RegExp = null;
@@ -138,18 +197,18 @@ const services_app = function start_servicesApp(complete_tasks:(task:type_start_
                                     // find files referencing this service by name
                                     do {
                                         index_code = index_code - 1;
-                                        reg_colon = new RegExp(`:\\s*${vars.environment.services_app[index_service].name}`);
-                                        reg_as = new RegExp(`as\\s+${vars.environment.services_app[index_service].name}`);
-                                        if (reg_colon.test(code[keys_code[index_code]]) === true || reg_as.test(code[keys_code[index_code]]) === true || code[keys_code[index_code]].includes(`"${vars.environment.services_app[index_service].name}"`) === true) {
-                                            vars.environment.services_app[index_service].files.push(keys_code[index_code].replace(process_path, vars.path.sep));
+                                        reg_colon = new RegExp(`:\\s*${model[index_service].name}`);
+                                        reg_as = new RegExp(`as\\s+${model[index_service].name}`);
+                                        if (reg_colon.test(code[keys_code[index_code]]) === true || reg_as.test(code[keys_code[index_code]]) === true || code[keys_code[index_code]].includes(`"${model[index_service].name}"`) === true) {
+                                            model[index_service].files.push(keys_code[index_code].replace(process_path, vars.path.sep));
                                         }
                                     } while (index_code > 0);
 
                                     // find all type dependencies
-                                    dependency([vars.environment.services_app[index_service].code, ""], vars.environment.services_app[index_service].dependencies);
+                                    dependency([model[index_service].code, ""], model[index_service].dependencies);
                                 } while (index_service > 0);
                             }
-                            complete_tasks("services_app");
+                            html();
                         }
                     };
                 let index_dir:number = len,

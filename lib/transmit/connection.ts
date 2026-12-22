@@ -10,7 +10,6 @@ import log from "../core/log.ts";
 import node from "../core/node.ts";
 import message_handler from "./messageHandler.ts";
 import send from "./send.ts";
-import server_halt from "../server/server_halt.ts";
 import socket_extension from "./socket_extension.ts";
 import terminal from "../services/terminal.ts";
 import vars from "../core/vars.ts";
@@ -252,9 +251,6 @@ const connection = function transmit_connection(this:core_server_instance, TLS_s
                                         runtime_version: vars.environment.runtime_version,
                                         server: (vars.environment.features["servers-web"] === true)
                                             ? vars.data.server
-                                            : null,
-                                        services_app: (vars.environment.features["services-app"] === true)
-                                            ? vars.environment.services_app
                                             : null,
                                         sockets: (vars.environment.features["sockets-application-tcp"] === true || vars.environment.features["sockets-application-udp"] === true)
                                             ? {

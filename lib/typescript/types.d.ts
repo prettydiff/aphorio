@@ -95,5 +95,5 @@ type type_ui_control = "select" | "text";
 type type_vars = "block_list" | "domain_local" | "ports" | "redirect_asset" | "redirect_domain" | "server_name";
 
 type type_http_action = (config:config_http, socket:socket) => void;
-type type_receiver = (socketData:socket_data, transmit:transmit_socket) => void;
+type type_receiver = (socket_data:socket_data, transmit:transmit_socket) => void;
 type websocket_message_handler = (socket:socket, resultBuffer:Buffer, frame:websocket_frame) => void;
