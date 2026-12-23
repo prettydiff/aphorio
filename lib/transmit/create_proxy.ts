@@ -118,12 +118,15 @@ const create_proxy = function transmit_createProxy(config:config_proxy_create):v
     });
     vars.test.encrypted_proxy = (config.encrypted === true);
     proxy.once("ready", function transmit_createProxy_ready():void {
+        const identifier:string = `${config.identifier}-${now}`,
+            proxy_identifier:string = `${config.identifier}-${now}-proxy`;
         // requested socket
         socket_extension({
             callback: callback,
             handler: null,
-            identifier: `${config.identifier}-${now}`,
+            identifier: identifier,
             proxy: proxy,
+            proxy_identifier: `${config.identifier}-${now}-proxy`,
             role: "server",
             server: config.server_hash,
             socket: config.socket,
@@ -137,8 +140,9 @@ const create_proxy = function transmit_createProxy(config:config_proxy_create):v
         socket_extension({
             callback: callback,
             handler: null,
-            identifier: `${config.identifier}-${now}-proxy`,
+            identifier: proxy_identifier,
             proxy: config.socket,
+            proxy_identifier: identifier,
             role: "client",
             server: config.server_hash,
             socket: proxy,

@@ -57,7 +57,9 @@ const http_parse = function http_parse(server_id:string, port:number, data:Buffe
                 index:number = header.indexOf(":"),
                 host:string = (index > 0)
                     ? header.slice(0, index)
-                    : header;
+                    : (index === 0)
+                        ? "localhost"
+                        : header;
             if (header.indexOf("[") === 0 && sIndex > 0) {
                 config.domain = header.slice(1, sIndex);
             } else if ((/:\d+$/).test(header) === true) {

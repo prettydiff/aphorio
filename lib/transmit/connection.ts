@@ -78,14 +78,13 @@ const connection = function transmit_connection(this:core_server_instance, TLS_s
                             return message_handler.default;
                         }()),
                         blocked =       function transmit_connection_extend_hash_blocked():boolean {
-                            const domain_local:string[] = server.domain_local.concat(vars.environment.interfaces);
                             let index:number = (server.block_list === null || server.block_list === undefined)
                                     ? 0
                                     : server.block_list.referrer.length,
                                 message:string = "";
                             if (config_http.headers.length < 3) {
                                 message = "incomplete RFC2616 headers";
-                            } else if (domain_local.includes(config_http.domain) === false && socket.common.proxy === null) {
+                            } else if (server.domain_local.includes(config_http.domain) === false && vars.environment.interfaces.includes(config_http.domain) === false && (socket.common === undefined || socket.common.proxy === null)) {
                                 message = "desired domain not supported on this server";
                             } else if (server.block_list !== null && server.block_list !== undefined) {
                                 if (server.block_list.host.includes(config_http.origin) === true) {
@@ -126,6 +125,7 @@ const connection = function transmit_connection(this:core_server_instance, TLS_s
                                 handler: handler_ws,
                                 identifier: identifier,
                                 proxy: null,
+                                proxy_identifier: null,
                                 role: "server",
                                 server: server_id,
                                 socket: socket,
@@ -385,9 +385,13 @@ const connection = function transmit_connection(this:core_server_instance, TLS_s
                             }
                             if (proxy_test[0] === true) {
                                 // proxy to a different server due to legacy redirect_domain rules
-                                socket.http.rule_method = null;
-                                socket.http.rule_resource_in = resource_in;
-                                socket.http.rule_resource_out = resource_out;
+                                socket.http = {
+                                    content_length: config_http.content_length,
+                                    header: config_http.headers.join("\r\n"),
+                                    rule_method: null,
+                                    rule_resource_in: resource_in,
+                                    rule_resource_out: resource_out
+                                };
                                 create_proxy({
                                     config_http: config_http,
                                     data: data,
@@ -536,9 +540,13 @@ const connection = function transmit_connection(this:core_server_instance, TLS_s
                             }
                             if (proxy_test[0] === true) {
                                 // proxy to a different server
-                                socket.http.rule_method = method;
-                                socket.http.rule_resource_in = matches[0][2];
-                                socket.http.rule_resource_out = resource;
+                                socket.http = {
+                                    content_length: config_http.content_length,
+                                    header: config_http.headers.join("\r\n"),
+                                    rule_method: method,
+                                    rule_resource_in: matches[0][2],
+                                    rule_resource_out: resource
+                                };
                                 create_proxy({
                                     config_http: config_http,
                                     data: data,
@@ -606,6 +614,7 @@ const connection = function transmit_connection(this:core_server_instance, TLS_s
                             handler: handler_ws,
                             identifier: identifier,
                             proxy: null,
+                            proxy_identifier: null,
                             role: "server",
                             server: server_id,
                             socket: socket,

@@ -217,6 +217,20 @@ declare global {
         timeout?: number;
     }
 
+    interface config_socket_extension {
+        callback: (socket:socket) => void;
+        handler: websocket_message_handler;
+        identifier: string;
+        proxy: socket;
+        proxy_identifier: string;
+        role: "client"|"server";
+        server: string;
+        socket: socket;
+        type_primary: "http" | "ws";
+        type_secondary: string;
+        userAgent: string;
+    }
+
     interface config_terminal {
         cols: number;
         handler: (output:string) => void;
@@ -245,19 +259,6 @@ declare global {
         server: string;
         timeout: number;
         type: string;
-    }
-
-    interface config_socket_extension {
-        callback: (socket:socket) => void;
-        handler: websocket_message_handler;
-        identifier: string;
-        proxy: socket;
-        role: "client"|"server";
-        server: string;
-        socket: socket;
-        type_primary: "http" | "ws";
-        type_secondary: string;
-        userAgent: string;
     }
 
     interface config_websocket_server {

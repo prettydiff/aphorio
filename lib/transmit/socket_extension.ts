@@ -46,9 +46,9 @@ const socket_extension = function transmit_socketExtension(config:config_socket_
                 address: addresses,
                 encrypted: (config.socket.encrypted === true),
                 hash: config.identifier,
-                proxy: (config.proxy === undefined || config.proxy === null)
+                proxy: (config.proxy === undefined || config.proxy === null || config.proxy.common === undefined)
                     ? null
-                    : config.proxy.common.hash,
+                    : config.proxy_identifier,
                 role: config.role,
                 server_id: config.server,
                 server_name: vars.data.server[config.server].config.name,

@@ -64,6 +64,7 @@ const http_client = function http_client(config:transmit_http_client):socket {
             handler: null,
             identifier: `http-${config.host}-${config.port}-${Math.random()}`,
             proxy: null,
+            proxy_identifier: null,
             role: "client",
             server: (vars.options.mode === "test-proxy")
                 ? vars.test.servers[0].id

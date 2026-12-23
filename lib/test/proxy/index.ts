@@ -51,10 +51,7 @@ const index_proxy = function test_indexProxy(generate_servers:boolean):void {
             const servers:supplemental_server_config[] = [
                     {
                         activate: true,
-                        domain_local: [
-                            "127.0.0.1",
-                            "::1"
-                        ],
+                        domain_local: [],
                         encryption: "both",
                         message_segmentation: 1e6,
                         mutual_tls: false,
@@ -209,7 +206,7 @@ const index_proxy = function test_indexProxy(generate_servers:boolean):void {
                     },
                     {
                         activate: true,
-                        domain_local: ["::1", "127.0.0.1"],
+                        domain_local: [],
                         encryption: "both",
                         message_segmentation: 1e6,
                         mutual_tls: false,
@@ -225,7 +222,7 @@ const index_proxy = function test_indexProxy(generate_servers:boolean):void {
                     },
                     {
                         activate: true,
-                        domain_local: ["::1", "127.0.0.1"],
+                        domain_local: [],
                         encryption: "both",
                         message_segmentation: 1e6,
                         mutual_tls: false,
@@ -241,7 +238,7 @@ const index_proxy = function test_indexProxy(generate_servers:boolean):void {
                     },
                     {
                         activate: true,
-                        domain_local: ["::1", "127.0.0.1", "localhost", "test.localhost"],
+                        domain_local: [],
                         encryption: "both",
                         message_segmentation: 1e6,
                         mutual_tls: false,
