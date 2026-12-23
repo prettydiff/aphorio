@@ -104,7 +104,7 @@ const ui_shared_services = function ui_shared_services():void {
                                                     output.push(`${step + step + step}"domain": "${value[key].domain}",`);
                                                 }
                                                 if (value[key].encryption !== undefined) {
-                                                    output.push(`${step + step + step}"encryption": ${value[key].encryption},`);
+                                                    output.push(`${step + step + step}"encryption": "${value[key].encryption}",`);
                                                 }
                                                 if (value[key].method !== undefined) {
                                                     output.push(`${step + step + step}"method": "${value[key].method}",`);

@@ -138,9 +138,13 @@ const server_halt = function services_serverHalt(data:services_server_action, ca
         if (encryption === "both") {
             if (vars.data_store.server[id].server_object.open !== null) {
                 kill_sockets("open");
+            } else {
+                count_server = count_server + 1;
             }
             if (vars.data_store.server[id].server_object.secure !== null) {
                 kill_sockets("secure");
+            } else {
+                count_server = count_server + 1;
             }
         } else {
             count_server = 1;
