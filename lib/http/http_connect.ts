@@ -3,13 +3,11 @@ import create_socket from "../transmit/create_socket.ts";
 import http_write from "./http_write.ts";
 import vars from "../core/vars.ts";
 
-// cspell: words prettydiff
-
 const http_connect:type_http_action = function http_connect(config:config_http, socket:socket):void {
     if (isNaN(config.port) === true) {
         const headers:string[] = [
             "HTTP/1.1 400",
-            `server: prettydiff/${vars.environment.name}`,
+            `server: ${vars.environment.name}`,
             "content-type: application/json",
             "content-length: ",
             "",

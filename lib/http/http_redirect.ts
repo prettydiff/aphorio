@@ -14,6 +14,7 @@ const http_redirect = function http_redirect(config:config_http, scheme:string, 
     http_write(socket, [
         "HTTP/1.1 308",
         `location: ${scheme}://${domain}:${port + config.resource}`,
+        `server: ${vars.environment.name}`,
         "content-length: 5",
         "",
         "moved",

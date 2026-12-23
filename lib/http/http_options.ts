@@ -1,5 +1,6 @@
 
 import http_write from "./http_write.ts";
+import vars from "../core/vars.ts";
 
 const http_options = function http_trace(config:config_http, socket:socket):void {
     const options:string[] = ["GET", "CONNECT", "OPTIONS", "TRACE"],
@@ -7,7 +8,7 @@ const http_options = function http_trace(config:config_http, socket:socket):void
             "HTTP/1.1 200 OK",
             `allow: ${options.join(", ")}`,
             `date: ${new Date(Date.now()).toUTCString()}`,
-            "server: Aphorio",
+            `server: ${vars.environment.name}`,
             "content-type: message/http",
             ""
         ];

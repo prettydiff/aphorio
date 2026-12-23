@@ -14,8 +14,6 @@ import socket_extension from "./socket_extension.ts";
 import terminal from "../services/terminal.ts";
 import vars from "../core/vars.ts";
 
-//cspell: words prettydiff
-
 const connection = function transmit_connection(this:core_server_instance, TLS_socket:node_tls_TLSSocket):void {
     const server_id:string = this.id,
         server:supplemental_server_config = vars.data.server[server_id].config,
@@ -176,7 +174,7 @@ const connection = function transmit_connection(this:core_server_instance, TLS_s
                                     "Connection: Upgrade",
                                     `Sec-WebSocket-Accept: ${output.hash}`,
                                     "Access-Control-Allow-Origin: *",
-                                    `Server: prettydiff/${vars.environment.name}`
+                                    `server: ${vars.environment.name}`
                                 ];
                             if (config_http.websocket_nonce !== null) {
                                 headers.push(config_http.websocket_nonce);

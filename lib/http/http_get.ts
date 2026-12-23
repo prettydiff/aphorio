@@ -10,7 +10,7 @@ import node from "../core/node.ts";
 import spawn from "../core/spawn.ts";
 import vars from "../core/vars.ts";
 
-/* cspell: words msvideo, nofollow, onnection, prettydiff */
+/* cspell: words msvideo, nofollow, onnection  */
 
 const http_get:type_http_action = function http_get(config:config_http, socket:socket):void {
     const server_id:string = socket.common.server_hash,
@@ -39,7 +39,7 @@ const http_get:type_http_action = function http_get(config:config_http, socket:s
                     `HTTP/1.1 ${statusText}`,
                     `content-type: ${config.content_type}`,
                     "",
-                    `server: prettydiff/${vars.environment.name}`,
+                    `server: ${vars.environment.name}`,
                     "accept-ranges: bytes",
                     "",
                     ""
@@ -189,7 +189,7 @@ const http_get:type_http_action = function http_get(config:config_http, socket:s
                     "",
                     `content-type: ${type}`,
                     "transfer-encoding: chunked",
-                    `server: prettydiff/${vars.environment.name}`,
+                    `server: ${vars.environment.name}`,
                     "accept-ranges: bytes",
                     ""
                 ];
@@ -307,7 +307,7 @@ const http_get:type_http_action = function http_get(config:config_http, socket:s
                 "HTTP/1.1 200",
                 "content-type: text/html",
                 `content-length: ${Buffer.byteLength(vars.environment.dashboard_page)}`,
-                `server: prettydiff/${vars.environment.name}`,
+                `server: ${vars.environment.name}`,
                 "accept-ranges: bytes",
                 "",
                 ""
@@ -323,7 +323,7 @@ const http_get:type_http_action = function http_get(config:config_http, socket:s
             "HTTP/1.1 404",
             "content-type: text/html",
             "content-length: 0",
-            `server: prettydiff/${vars.environment.name}`,
+            `server: ${vars.environment.name}`,
             "accept-ranges: bytes",
             "",
             ""

@@ -2,7 +2,7 @@
     "author": "Austin Cheney",
     "bin": "./bin/aphorio.js",
     "bugs": {
-        "url": "https://github.com/prettydiff/aphorio/issues"
+        "url": "https://github.com/aphorio/aphorio/issues"
     },
     "cspell": {
         "dictionaryDefinitions": [
@@ -44,7 +44,7 @@
     "name": "aphorio",
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/prettydiff/aphorio.git"
+        "url": "git+https://github.com/aphorio/aphorio.git"
     },
     "scripts": {
         "lint-bun":              "bun ./node_modules/eslint/bin/eslint.js ./",
