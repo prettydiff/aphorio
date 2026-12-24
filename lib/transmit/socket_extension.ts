@@ -86,10 +86,12 @@ const socket_extension = function transmit_socketExtension(config:config_socket_
                 let index:number = vars.data_store.server[socket.common.server_hash].sockets_tcp[encryption].length;
 
                 // kill any associated demo instances
-                if (vars.options.mode === "demo") {
-                    process.exit(0);
-                } else {
-                    demo.kill(socket.common.hash, null);
+                if (socket.common.type_primary === "ws" && socket.common.type_secondary === "dashboard") {
+                    if (vars.options.mode === "demo") {
+                        process.exit(0);
+                    } else {
+                        demo.kill(socket.common.hash, null);
+                    }
                 }
 
                 // kill any associated proxy
