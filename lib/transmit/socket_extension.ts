@@ -86,7 +86,11 @@ const socket_extension = function transmit_socketExtension(config:config_socket_
                 let index:number = vars.data_store.server[socket.common.server_hash].sockets_tcp[encryption].length;
 
                 // kill any associated demo instances
-                demo.kill(socket.common.hash, null);
+                if (vars.options.mode === "demo") {
+                    process.exit(0);
+                } else {
+                    demo.kill(socket.common.hash, null);
+                }
 
                 // kill any associated proxy
                 if (socket.common.proxy !== null) {
@@ -126,15 +130,6 @@ const socket_extension = function transmit_socketExtension(config:config_socket_
                             break;
                         }
                     } while (index > 0);
-
-                    // kill off an unused demo dashboard
-                    if (vars.options.mode === "demo" && vars.data.server[socket.common.server_hash].sockets.length < 1 && (socket.common.type_primary !== "http" || (socket.common.type_primary === "http" && socket.common.type_secondary !== "get"))) {
-                        setTimeout(function transmit_socketExtension_demoKill():void {
-                            if (vars.data.server[socket.common.server_hash].sockets.length < 1) {
-                                process.exit(0);
-                            }
-                        }, 5000);
-                    } 
                 }
 
                 if (vars.data.server[socket.common.server_hash].config.id === vars.id.dashboard_server && socket.common.type_secondary === "dashboard") {
@@ -293,15 +288,11 @@ const socket_extension = function transmit_socketExtension(config:config_socket_
                     config.socket.on("data", receiver);
                 }
             }
-            config.socket.common.status = "open"; // sets the status flag for the socket
-            config.socket.on("close", closed);
-            config.socket.on("end", ended);
-            config.socket.on("error", end_error);
-        } else {
-            config.socket.on("close", closed);
-            config.socket.on("end", ended);
-            config.socket.on("error", end_error);
         }
+        config.socket.common.status = "open"; // sets the status flag for the socket
+        config.socket.on("close", closed);
+        config.socket.on("end", ended);
+        config.socket.on("error", end_error);
         if (config.callback !== null && config.callback !== undefined) {
             config.callback(config.socket);
         }
