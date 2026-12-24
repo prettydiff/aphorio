@@ -94,7 +94,7 @@ const dns = function services_dns(socket_data:socket_data, transmit:transmit_soc
                 "8": callback(8),
                 "9": callback(9),
                 "10": callback(10),
-                "11": callback(11)
+                // "11": callback(11)
             },
             hostname = function services_dns_hostname():void {
                 let count:number = 0;
@@ -122,7 +122,7 @@ const dns = function services_dns(socket_data:socket_data, transmit:transmit_soc
         qualifiedPush("PTR");
         qualifiedPush("SOA");
         qualifiedPush("SRV");
-        qualifiedPush("TLSA");
+        // qualifiedPush("TLSA");
         qualifiedPush("TXT");
         if (qualified.length === 0) {
             qualified.push("A");
@@ -135,7 +135,7 @@ const dns = function services_dns(socket_data:socket_data, transmit:transmit_soc
             qualified.push("PTR");
             qualified.push("SOA");
             qualified.push("SRV");
-            qualified.push("TLSA");
+            // qualified.push("TLSA");
             qualified.push("TXT");
         }
         len_types = qualified.length;

@@ -169,7 +169,8 @@ const ui_dns_query = function ui_dns_query():void {
                             if (types[index_types] === "SOA" && Array.isArray(result[hosts[index_hosts]].SOA) === false) {
                                 object(result[hosts[index_hosts]].SOA as node_dns_soaRecord, true);
                             // array of objects
-                            } else if ((types[index_types] === "CAA" || types[index_types] === "MX" || types[index_types] === "NAPTR" || types[index_types] === "SRV" || types[index_types] === "TLSA")) {
+                            // } else if ((types[index_types] === "CAA" || types[index_types] === "MX" || types[index_types] === "NAPTR" || types[index_types] === "SRV" || types[index_types] === "TLSA")) {
+                            } else if ((types[index_types] === "CAA" || types[index_types] === "MX" || types[index_types] === "NAPTR" || types[index_types] === "SRV")) {
                                 record_object = result[hosts[index_hosts]][types[index_types]] as node_dns_soaRecord[];
                                 len_object = record_object.length;
                                 if (len_object < 1) {
