@@ -94,6 +94,7 @@ const websocket_test:websocket_test = {
                         ip: "",
                         port: 0,
                         proxy: null,
+                        proxy_identifier: null,
                         resource: null,
                         secure: data.encryption,
                         server: vars.id.dashboard_server,

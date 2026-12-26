@@ -259,6 +259,7 @@ const performance = function utilities_performance(input:services_test_performan
                         ip: input.location,
                         port: input.port,
                         proxy: null,
+                        proxy_identifier: null,
                         resource: "/",
                         secure: input.encryption,
                         server: server_id,

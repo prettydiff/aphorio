@@ -254,6 +254,7 @@ declare global {
         ip: string;
         port: number;
         proxy: socket;
+        proxy_identifier: string;
         resource: string;
         secure: boolean;
         server: string;

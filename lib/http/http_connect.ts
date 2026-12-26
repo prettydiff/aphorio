@@ -29,6 +29,9 @@ const http_connect:type_http_action = function http_connect(config:config_http, 
             port: config.port,
             headers: [],
             proxy: socket,
+            proxy_identifier: (socket === undefined || socket === null)
+                ? null
+                : socket.common.hash,
             resource: null,
             secure: (socket.encrypted === true),
             server: socket.common.server_hash,

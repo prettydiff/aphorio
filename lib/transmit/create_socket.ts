@@ -88,7 +88,7 @@ const create_socket = function transmit_createSocket(config:config_websocket_cre
                     handler: config.handler,
                     identifier: config.hash,
                     proxy: config.proxy,
-                    proxy_identifier: config.proxy.common.hash,
+                    proxy_identifier: config.proxy_identifier,
                     role: "client",
                     server: config.server,
                     socket: client,
